@@ -2,11 +2,11 @@ export const SITE_CONFIG = {
   name: "Muhammad Uzair Maqsood",
   title: "Muhammad Uzair Maqsood — Frontend Developer & Software Engineer",
   description:
-    "Results-driven Frontend Developer with 3+ years of experience building scalable, production-grade web and mobile applications using React.js, Next.js, Vue 3, TypeScript, React Native, and Django.",
-  url: "https://uzairmaqsood.com",
+    "Results-driven Frontend Developer and Software Engineer based in Lahore, Pakistan with 3+ years of experience building scalable, production-grade web and mobile applications using React.js, Next.js, Vue 3, TypeScript, React Native, and Django. Currently working at Folium AI.",
+  url: "https://oxayr.vercel.app",
   ogImage: "/og-image.png",
   github: "https://github.com/OXAYR",
-  linkedin: "https://linkedin.com/in/uzair-maqsood-se1a6050267",
+  linkedin: "https://www.linkedin.com/in/uzair-maqsood-se1a6050267/",
   email: "uzairmaqsood451@gmail.com",
   phone: "+92 304 4979487",
   location: "Lahore, Pakistan",
@@ -14,6 +14,23 @@ export const SITE_CONFIG = {
   company: "Folium AI",
   experience: "3+",
   githubUsername: "OXAYR",
+  keywords: [
+    "Muhammad Uzair Maqsood",
+    "Uzair Maqsood",
+    "Frontend Developer",
+    "Software Engineer",
+    "React Developer",
+    "Next.js Developer",
+    "Vue.js Developer",
+    "TypeScript Developer",
+    "Full Stack Developer Lahore",
+    "Web Developer Pakistan",
+    "React Native Developer",
+    "Django Developer",
+    "Folium AI",
+    "OXAYR",
+    "Portfolio",
+  ],
 };
 
 export const NAV_ITEMS = [
@@ -33,7 +50,7 @@ export const SOCIAL_LINKS = [
   },
   {
     label: "LinkedIn",
-    href: "https://linkedin.com/in/uzair-maqsood-se1a6050267",
+    href: "https://www.linkedin.com/in/uzair-maqsood-se1a6050267/",
     icon: "linkedin" as const,
   },
   {

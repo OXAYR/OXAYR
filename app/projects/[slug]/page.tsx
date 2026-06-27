@@ -16,9 +16,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) return {};
 
+  const title = `${project.title} — Case Study by Muhammad Uzair Maqsood`;
+  const description = `${project.category} project: ${project.challenge.slice(0, 155)}`;
+
   return {
-    title: `${project.title} — Muhammad Uzair Maqsood`,
-    description: project.challenge,
+    title,
+    description,
+    keywords: [
+      project.title,
+      project.category,
+      ...project.techStack,
+      "Muhammad Uzair Maqsood",
+      "Case Study",
+      "Portfolio",
+    ],
+    alternates: {
+      canonical: `https://oxayr.vercel.app/projects/${slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `https://oxayr.vercel.app/projects/${slug}`,
+      type: "article",
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 

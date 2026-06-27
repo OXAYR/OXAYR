@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   },
   description: SITE_CONFIG.description,
   metadataBase: new URL(SITE_CONFIG.url),
+  keywords: SITE_CONFIG.keywords,
+  authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
+  creator: SITE_CONFIG.name,
+  publisher: SITE_CONFIG.name,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: SITE_CONFIG.title,
     description: SITE_CONFIG.description,
@@ -34,7 +41,7 @@ export const metadata: Metadata = {
         url: SITE_CONFIG.ogImage,
         width: 1200,
         height: 630,
-        alt: SITE_CONFIG.title,
+        alt: `${SITE_CONFIG.name} — ${SITE_CONFIG.role}`,
       },
     ],
   },
@@ -43,6 +50,7 @@ export const metadata: Metadata = {
     title: SITE_CONFIG.title,
     description: SITE_CONFIG.description,
     images: [SITE_CONFIG.ogImage],
+    creator: "@uzairmaqsood",
   },
   robots: {
     index: true,
@@ -55,25 +63,77 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    // Add your Google Search Console verification code here after setup
+    // google: "your-verification-code",
+  },
+  category: "technology",
 };
 
-// JSON-LD structured data
-const jsonLd = {
+// JSON-LD Person structured data — helps Google display rich results
+const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": `${SITE_CONFIG.url}/#person`,
   name: SITE_CONFIG.name,
   url: SITE_CONFIG.url,
+  image: `${SITE_CONFIG.url}${SITE_CONFIG.ogImage}`,
   jobTitle: SITE_CONFIG.role,
+  description: SITE_CONFIG.description,
   worksFor: {
     "@type": "Organization",
     name: SITE_CONFIG.company,
   },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "University of Lahore",
+    sameAs: "https://www.uol.edu.pk/",
+  },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Lahore",
+    addressRegion: "Punjab",
     addressCountry: "PK",
   },
+  knowsAbout: [
+    "React.js",
+    "Next.js",
+    "Vue.js",
+    "TypeScript",
+    "JavaScript",
+    "React Native",
+    "Django",
+    "Python",
+    "Node.js",
+    "Frontend Development",
+    "Software Engineering",
+    "Web Development",
+    "Mobile App Development",
+    "REST API Design",
+    "GraphQL",
+  ],
   sameAs: [SITE_CONFIG.github, SITE_CONFIG.linkedin],
+};
+
+// JSON-LD WebSite schema — can trigger sitelinks search box in Google
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_CONFIG.url}/#website`,
+  url: SITE_CONFIG.url,
+  name: SITE_CONFIG.name,
+  description: SITE_CONFIG.description,
+  author: { "@id": `${SITE_CONFIG.url}/#person` },
+};
+
+// JSON-LD ProfilePage — signals this is a person's portfolio
+const profilePageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": `${SITE_CONFIG.url}/#profilepage`,
+  url: SITE_CONFIG.url,
+  name: SITE_CONFIG.title,
+  mainEntity: { "@id": `${SITE_CONFIG.url}/#person` },
 };
 
 export default function RootLayout({
@@ -84,9 +144,16 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
+        <link rel="canonical" href={SITE_CONFIG.url} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              personJsonLd,
+              websiteJsonLd,
+              profilePageJsonLd,
+            ]),
+          }}
         />
       </head>
       <body
