@@ -64,8 +64,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    // Add your Google Search Console verification code here after setup
-    // google: "your-verification-code",
+    google: "0NO9g6PFEY__59E7pBXovG4bRTqNw4gpC2-qadn18es",
   },
   category: "technology",
 };
