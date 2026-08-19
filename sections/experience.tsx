@@ -1,15 +1,85 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "motion/react";
+import { useRef, useEffect } from "react";
+import { animate, stagger } from "animejs";
 import { SectionWrapper } from "@/components/section-wrapper";
 import { EXPERIENCE } from "@/content/experience";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp } from "lucide-react";
+import { AnimatedCounter } from "@/animations/anime-effects";
 
 export function Experience() {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      el.querySelectorAll(".exp-card, .exp-line-inner, .exp-dot").forEach((child) => {
+        (child as HTMLElement).style.opacity = "1";
+        (child as HTMLElement).style.transform = "none";
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+
+          // Draw the timeline line
+          const line = el.querySelector(".exp-line-inner");
+          if (line) {
+            animate(line, {
+              scaleY: [0, 1],
+              opacity: [0, 1],
+              duration: 1500,
+              easing: "easeInOutQuart",
+            });
+          }
+
+          // Timeline dots appear with ripple
+          animate(el.querySelectorAll(".exp-dot"), {
+            scale: [0, 1],
+            opacity: [0, 1],
+            duration: 500,
+            easing: "easeOutBack",
+            delay: stagger(200, { start: 300 }),
+          });
+
+          // Cards slide in
+          animate(el.querySelectorAll(".exp-card"), {
+            opacity: [0, 1],
+            translateX: [-30, 0],
+            translateY: [15, 0],
+            duration: 700,
+            easing: "easeOutCubic",
+            delay: stagger(200, { start: 400 }),
+          });
+
+          // Pulse the current job dot
+          const activeDot = el.querySelector(".exp-dot-active");
+          if (activeDot) {
+            animate(activeDot, {
+              scale: [1, 1.3, 1],
+              duration: 1500,
+              easing: "easeInOutQuad",
+              loop: true,
+            });
+          }
+
+          observer.unobserve(el);
+        }
+      },
+      { rootMargin: "-80px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <SectionWrapper
@@ -19,36 +89,50 @@ export function Experience() {
       description="Building production software across AI, media, and enterprise."
     >
       <div ref={ref} className="relative">
-        {/* Vertical line */}
-        <div className="absolute left-0 top-0 hidden h-full w-px bg-gradient-to-b from-transparent via-white/[0.08] to-transparent md:left-8 md:block" />
+        {/* Animated vertical glow line */}
+        <div className="absolute left-4 top-0 hidden h-full w-px -translate-x-1/2 md:block">
+          <div className="absolute inset-0 bg-white/[0.06]" />
+          <div
+            className="exp-line-inner absolute inset-0 origin-top"
+            style={{
+              background: "linear-gradient(180deg, #22d3ee 0%, #a78bfa 50%, #22d3ee 100%)",
+              boxShadow: "0 0 8px rgba(34, 211, 238, 0.3), 0 0 20px rgba(34, 211, 238, 0.1)",
+              opacity: 0,
+              transform: "scaleY(0)",
+            }}
+          />
+        </div>
 
         <div className="space-y-12">
-          {EXPERIENCE.map((exp, i) => (
-            <motion.div
+          {EXPERIENCE.map((exp) => (
+            <div
               key={exp.id}
-              initial={{ opacity: 0, x: -20 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{
-                delay: i * 0.2,
-                duration: 0.6,
-                ease: [0.25, 0.46, 0.45, 0.94] as const,
-              }}
-              className="relative md:pl-20"
+              className="exp-card relative md:pl-12"
+              style={{ opacity: 0 }}
             >
-              {/* Timeline dot */}
-              <div className="absolute left-0 top-2 hidden md:left-[29px] md:block">
-                <div className={`h-3 w-3 rounded-full border-2 ${
-                  exp.current
-                    ? "border-cyan bg-cyan/30"
-                    : "border-white/20 bg-surface"
-                }`} />
+              {/* Timeline dot with ripple */}
+              <div className="absolute left-4 top-6 hidden -translate-x-1/2 md:block">
+                <div
+                  className={`exp-dot h-3 w-3 rounded-full border-2 ${
+                    exp.current
+                      ? "exp-dot-active border-cyan bg-cyan/40 ripple-pulse"
+                      : "border-white/30 bg-[#09090B]"
+                  }`}
+                  style={{
+                    opacity: 0,
+                    color: exp.current ? "#22d3ee" : "rgba(255,255,255,0.2)",
+                    boxShadow: exp.current
+                      ? "0 0 10px rgba(34, 211, 238, 0.5), 0 0 20px rgba(34, 211, 238, 0.2)"
+                      : "none",
+                  }}
+                />
               </div>
 
-              <div className="rounded-xl border border-white/[0.06] bg-surface p-6 transition-colors hover:border-white/[0.1] hover:bg-surface-hover">
+              <div className="group rounded-xl border border-white/[0.06] bg-surface p-6 transition-all duration-300 hover:border-white/[0.12] hover:bg-surface-hover hover:shadow-lg hover:shadow-cyan/[0.03]">
                 {/* Header */}
                 <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-lg font-medium text-text-primary">
+                    <h3 className="text-lg font-medium text-text-primary group-hover:text-cyan transition-colors">
                       {exp.company}
                     </h3>
                     <p className="text-sm text-text-secondary">{exp.role}</p>
@@ -69,12 +153,12 @@ export function Experience() {
                   {exp.description}
                 </p>
 
-                {/* Impact metrics */}
+                {/* Impact metrics with animated counters */}
                 <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {exp.impact.map((imp, j) => (
                     <div
                       key={j}
-                      className="flex items-start gap-2 rounded-lg bg-white/[0.02] p-3"
+                      className="flex items-start gap-2 rounded-lg bg-white/[0.02] p-3 transition-colors group-hover:bg-white/[0.04]"
                     >
                       <TrendingUp size={14} className="mt-0.5 shrink-0 text-cyan/70" />
                       <div>
@@ -94,14 +178,14 @@ export function Experience() {
                   {exp.technologies.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-md bg-white/[0.04] px-2 py-0.5 text-xs text-text-secondary"
+                      className="rounded-md bg-white/[0.04] px-2 py-0.5 text-xs text-text-secondary transition-colors group-hover:bg-white/[0.06]"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

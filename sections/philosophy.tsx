@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "motion/react";
+import { useRef, useEffect } from "react";
+import { animate, stagger } from "animejs";
 import { SectionWrapper } from "@/components/section-wrapper";
 import { GlowCard } from "@/components/glow-card";
 import { Zap, Accessibility, Layers, Package, BarChart3, Bot } from "lucide-react";
@@ -53,7 +53,43 @@ const PRINCIPLES = [
 
 export function Philosophy() {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      el.querySelectorAll(".phil-card").forEach((child) => {
+        (child as HTMLElement).style.opacity = "1";
+        (child as HTMLElement).style.transform = "none";
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+
+          animate(el.querySelectorAll(".phil-card"), {
+            opacity: [0, 1],
+            translateY: [25, 0],
+            duration: 600,
+            easing: "easeOutCubic",
+            delay: stagger(80),
+          });
+
+          observer.unobserve(el);
+        }
+      },
+      { rootMargin: "-80px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <SectionWrapper
@@ -62,17 +98,8 @@ export function Philosophy() {
       title="How I Build Software"
     >
       <div ref={ref} className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {PRINCIPLES.map((principle, i) => (
-          <motion.div
-            key={principle.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{
-              delay: i * 0.1,
-              duration: 0.5,
-              ease: [0.25, 0.46, 0.45, 0.94] as const,
-            }}
-          >
+        {PRINCIPLES.map((principle) => (
+          <div key={principle.title} className="phil-card" style={{ opacity: 0 }}>
             <GlowCard className="h-full" glowColor={principle.color}>
               <principle.icon size={20} className="mb-4 text-text-secondary" />
               <h3 className="mb-2 text-base font-medium text-text-primary">
@@ -82,7 +109,7 @@ export function Philosophy() {
                 {principle.description}
               </p>
             </GlowCard>
-          </motion.div>
+          </div>
         ))}
       </div>
     </SectionWrapper>

@@ -158,6 +158,9 @@ export default function RootLayout({
       <body
         className={`${inter.variable} font-sans antialiased`}
       >
+        {/* Animated gradient mesh background — GPU-accelerated CSS */}
+        <div className="gradient-mesh" aria-hidden="true" />
+
         {children}
       </body>
     </html>

@@ -11,6 +11,8 @@ import { Philosophy } from "@/sections/philosophy";
 import { Resume } from "@/sections/resume";
 import { Testimonials } from "@/sections/testimonials";
 import { Contact } from "@/sections/contact";
+import { SectionDivider } from "@/components/section-divider";
+import { StarfieldWrapper } from "@/components/starfield-wrapper";
 
 export const metadata: Metadata = {
   title: "Muhammad Uzair Maqsood — Frontend Developer & Software Engineer",
@@ -24,81 +26,38 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main className="relative min-h-screen overflow-x-hidden">
+      {/* Persistent scroll-reactive starfield */}
+      <StarfieldWrapper />
+
       <Navigation />
 
       <Hero />
 
-      {/* Divider */}
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider />
       <Projects />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider color="#a78bfa" />
       <Experience />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider />
       <AIIdentity />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider color="#a78bfa" />
       <GitHubIntelligence />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider />
       <Skills />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider color="#a78bfa" />
       <Philosophy />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider />
       <Resume />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider color="#a78bfa" />
       <Testimonials />
 
-      <div
-        className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
-        role="separator"
-        aria-hidden="true"
-      />
-
+      <SectionDivider />
       <Contact />
 
       <Footer />

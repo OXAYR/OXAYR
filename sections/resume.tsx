@@ -1,23 +1,60 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "motion/react";
+import { useRef, useEffect } from "react";
+import { animate } from "animejs";
 import { SectionWrapper } from "@/components/section-wrapper";
 import { SITE_CONFIG } from "@/lib/constants";
 import { Download, GraduationCap, Briefcase, Calendar } from "lucide-react";
 
 export function Resume() {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      const card = el.querySelector(".resume-card");
+      if (card) {
+        (card as HTMLElement).style.opacity = "1";
+        (card as HTMLElement).style.transform = "none";
+      }
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+
+          const card = el.querySelector(".resume-card");
+          if (card) {
+            animate(card, {
+              opacity: [0, 1],
+              translateY: [30, 0],
+              duration: 700,
+              easing: "easeOutCubic",
+            });
+          }
+
+          observer.unobserve(el);
+        }
+      },
+      { rootMargin: "-80px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <SectionWrapper id="resume" label="Resume" title="Background">
       <div ref={ref}>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="glass-card mx-auto max-w-2xl overflow-hidden rounded-2xl"
+        <div
+          className="resume-card glass-card mx-auto max-w-2xl overflow-hidden rounded-2xl"
+          style={{ opacity: 0 }}
         >
           {/* Header */}
           <div className="border-b border-white/[0.06] p-8">
@@ -107,7 +144,7 @@ export function Resume() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </SectionWrapper>
   );

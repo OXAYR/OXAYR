@@ -125,12 +125,64 @@
     background-clip: text;
   }
 
+  /* ========== TEXT SHIMMER EFFECT ========== */
+  .text-shimmer {
+    background: linear-gradient(
+      90deg,
+      #22d3ee 0%,
+      #a78bfa 40%,
+      #f472b6 60%,
+      #22d3ee 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer-slide 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer-slide {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
   /* Glass card */
   .glass-card {
     background: rgba(17, 17, 17, 0.8);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* ========== ANIMATED GRADIENT MESH BACKGROUND ========== */
+  .gradient-mesh {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .gradient-mesh::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+      radial-gradient(ellipse 600px 600px at 20% 30%, rgba(34, 211, 238, 0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 500px at 70% 60%, rgba(139, 92, 246, 0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 400px at 40% 80%, rgba(244, 114, 182, 0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 600px 300px at 80% 20%, rgba(52, 211, 153, 0.05) 0%, transparent 70%);
+    animation: mesh-drift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes mesh-drift {
+    0% { transform: translate(0%, 0%) rotate(0deg); }
+    25% { transform: translate(5%, -3%) rotate(1deg); }
+    50% { transform: translate(-3%, 5%) rotate(-1deg); }
+    75% { transform: translate(3%, 2%) rotate(0.5deg); }
+    100% { transform: translate(-2%, -4%) rotate(-0.5deg); }
   }
 
   /* Noise texture overlay */
@@ -152,6 +204,74 @@
   .glow-purple {
     box-shadow: 0 0 20px rgba(167, 139, 250, 0.15),
       0 0 60px rgba(167, 139, 250, 0.05);
+  }
+
+  /* ========== GLOW BEAM DIVIDER ========== */
+  .glow-beam {
+    position: relative;
+    height: 1px;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .glow-beam::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(34, 211, 238, 0.4) 20%,
+      rgba(167, 139, 250, 0.6) 50%,
+      rgba(34, 211, 238, 0.4) 80%,
+      transparent 100%
+    );
+    filter: blur(0.5px);
+  }
+
+  .glow-beam::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(34, 211, 238, 0.08) 20%,
+      rgba(167, 139, 250, 0.15) 50%,
+      rgba(34, 211, 238, 0.08) 80%,
+      transparent 100%
+    );
+    filter: blur(8px);
+  }
+
+  /* ========== SCANLINE EFFECT ========== */
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.08) 2px,
+      rgba(0, 0, 0, 0.08) 4px
+    );
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* ========== TERMINAL TYPING CURSOR ========== */
+  .typing-cursor::after {
+    content: "▋";
+    display: inline;
+    animation: cursor-blink 1s step-end infinite;
+    color: #22d3ee;
+    margin-left: 2px;
+  }
+
+  @keyframes cursor-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
   }
 
   /* Grid pattern */
@@ -205,6 +325,133 @@
     to {
       --beam-angle: 360deg;
     }
+  }
+
+  /* 3D Perspective containers */
+  .perspective-container {
+    perspective: 1200px;
+    perspective-origin: 50% 50%;
+  }
+
+  /* Initial hidden state for anime.js scroll reveals */
+  .anime-hidden {
+    opacity: 0;
+  }
+
+  .anime-hidden-up {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .anime-hidden-up-3d {
+    opacity: 0;
+    transform: translateY(40px) rotateX(4deg);
+  }
+
+  .anime-hidden-scale {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  .anime-hidden-left {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+
+  /* 3D tilt card base */
+  .tilt-card {
+    transform-style: preserve-3d;
+    will-change: auto;
+  }
+
+  .tilt-card:hover {
+    will-change: transform;
+  }
+
+  /* Depth-shifted child inside a tilt card */
+  .tilt-float {
+    transform: translateZ(20px);
+  }
+
+  /* ========== HORIZONTAL SCROLL SNAP ========== */
+  .snap-x-mandatory {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .snap-start {
+    scroll-snap-align: start;
+  }
+
+  .snap-center {
+    scroll-snap-align: center;
+  }
+
+  /* ========== RIPPLE PULSE ========== */
+  .ripple-pulse {
+    position: relative;
+  }
+
+  .ripple-pulse::before,
+  .ripple-pulse::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    animation: ripple-expand 2s ease-out infinite;
+  }
+
+  .ripple-pulse::after {
+    animation-delay: 1s;
+  }
+
+  @keyframes ripple-expand {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(2.5); opacity: 0; }
+  }
+
+  /* ========== FLOATING ANIMATION ========== */
+  .float-gentle {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  @keyframes float-y {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+}
+
+/* Reduced motion — disable all custom animations */
+@media (prefers-reduced-motion: reduce) {
+  .anime-hidden,
+  .anime-hidden-up,
+  .anime-hidden-up-3d,
+  .anime-hidden-scale,
+  .anime-hidden-left {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .beam-border::before {
+    animation: none !important;
+  }
+
+  .gradient-mesh::before {
+    animation: none !important;
+  }
+
+  .text-shimmer {
+    animation: none !important;
+  }
+
+  .float-gentle {
+    animation: none !important;
+  }
+
+  .ripple-pulse::before,
+  .ripple-pulse::after {
+    animation: none !important;
   }
 }
 

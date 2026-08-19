@@ -1,24 +1,54 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "@/lib/constants";
 import { Menu, X } from "lucide-react";
 
 export function Navigation() {
-  const [activeSection, setActiveSection] = useState("");
+  const [activeSection, setActiveSection] = useState("work");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
 
+  // Update navbar styling on scroll
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 40);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Smoothly position active pill indicator
+  const updatePill = useCallback(() => {
+    if (!pillRef.current || !containerRef.current) return;
+
+    const activeBtn = containerRef.current.querySelector<HTMLButtonElement>(
+      `[data-section="${activeSection}"]`
+    );
+
+    if (!activeBtn) {
+      pillRef.current.style.opacity = "0";
+      return;
+    }
+
+    const containerRect = containerRef.current.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+
+    pillRef.current.style.opacity = "1";
+    pillRef.current.style.left = `${btnRect.left - containerRect.left}px`;
+    pillRef.current.style.width = `${btnRect.width}px`;
+  }, [activeSection]);
+
+  useEffect(() => {
+    updatePill();
+    window.addEventListener("resize", updatePill);
+    return () => window.removeEventListener("resize", updatePill);
+  }, [updatePill]);
+
+  // Section observer to update active section on scroll
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -28,7 +58,7 @@ export function Navigation() {
           }
         });
       },
-      { rootMargin: "-40% 0px -40% 0px" }
+      { rootMargin: "-30% 0px -40% 0px" }
     );
 
     NAV_ITEMS.forEach(({ href }) => {
@@ -49,80 +79,83 @@ export function Navigation() {
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const }}
+      <nav
         className={cn(
-          "fixed top-4 left-1/2 z-50 -translate-x-1/2 transition-all duration-500",
-          isScrolled
-            ? "rounded-full border border-white/[0.08] bg-[#09090B]/80 px-1.5 py-1.5 shadow-2xl shadow-black/20 backdrop-blur-2xl"
-            : "rounded-full px-1.5 py-1.5"
+          "fixed top-5 left-1/2 z-50 -translate-x-1/2 transition-all duration-300",
+          "rounded-full border border-white/[0.1] bg-[#09090B]/85 px-2 py-1.5 shadow-2xl shadow-black/60 backdrop-blur-xl",
+          isScrolled ? "border-white/[0.15] bg-[#09090B]/95 shadow-cyan/5" : ""
         )}
       >
-        {/* Desktop */}
-        <div className="hidden items-center gap-0.5 md:flex">
-          {NAV_ITEMS.map(({ label, href }) => (
-            <button
-              key={href}
-              onClick={() => scrollTo(href)}
-              className={cn(
-                "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
-                activeSection === href.slice(1)
-                  ? "text-text-primary"
-                  : "text-text-secondary hover:text-text-primary"
-              )}
-            >
-              {activeSection === href.slice(1) && (
-                <motion.div
-                  layoutId="nav-pill"
-                  className="absolute inset-0 rounded-full bg-white/[0.08]"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">{label}</span>
-            </button>
-          ))}
+        {/* Desktop items */}
+        <div ref={containerRef} className="relative hidden items-center gap-1 md:flex">
+          {/* Active pill background */}
+          <div
+            ref={pillRef}
+            className="absolute top-0 bottom-0 rounded-full border border-white/10 bg-white/[0.12] transition-all duration-300 ease-out"
+            style={{
+              opacity: 0,
+              boxShadow: "0 0 16px rgba(34, 211, 238, 0.12)",
+            }}
+          />
+
+          {NAV_ITEMS.map(({ label, href }) => {
+            const sectionId = href.slice(1);
+            const isActive = activeSection === sectionId;
+
+            return (
+              <button
+                key={href}
+                data-section={sectionId}
+                onClick={() => scrollTo(href)}
+                className={cn(
+                  "relative z-10 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200",
+                  isActive
+                    ? "text-text-primary font-semibold"
+                    : "text-text-secondary hover:text-text-primary"
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Mobile toggle */}
         <button
           onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-text-primary md:hidden"
+          className="flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-text-primary md:hidden"
         >
           {isMobileOpen ? <X size={18} /> : <Menu size={18} />}
           <span>Menu</span>
         </button>
-      </motion.nav>
+      </nav>
 
       {/* Mobile menu */}
-      <AnimatePresence>
-        {isMobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-x-4 top-16 z-40 rounded-2xl border border-white/[0.08] bg-[#09090B]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map(({ label, href }) => (
+      {isMobileOpen && (
+        <div className="fixed inset-x-4 top-20 z-40 rounded-2xl border border-white/[0.12] bg-[#09090B]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden">
+          <div className="flex flex-col gap-1">
+            {NAV_ITEMS.map(({ label, href }) => {
+              const sectionId = href.slice(1);
+              const isActive = activeSection === sectionId;
+
+              return (
                 <button
                   key={href}
                   onClick={() => scrollTo(href)}
                   className={cn(
-                    "rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors",
-                    activeSection === href.slice(1)
-                      ? "bg-white/[0.08] text-text-primary"
-                      : "text-text-secondary hover:text-text-primary"
+                    "rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-white/[0.12] text-text-primary font-semibold"
+                      : "text-text-secondary hover:text-text-primary hover:bg-white/[0.05]"
                   )}
                 >
                   {label}
                 </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </>
   );
 }

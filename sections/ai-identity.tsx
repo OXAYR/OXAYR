@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
+import { animate, stagger } from "animejs";
 import { GlowCard } from "@/components/glow-card";
 import { SectionWrapper } from "@/components/section-wrapper";
 import { Bot, Zap, Code2, Gauge, FlaskConical, Rocket, CheckCircle2 } from "lucide-react";
@@ -30,7 +30,65 @@ const METRICS = [
 
 export function AIIdentity() {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      el.querySelectorAll(".ai-animate").forEach((child) => {
+        (child as HTMLElement).style.opacity = "1";
+        (child as HTMLElement).style.transform = "none";
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+
+          // Tool cards
+          animate(el.querySelectorAll(".ai-tool"), {
+            opacity: [0, 1],
+            translateY: [20, 0],
+            duration: 600,
+            easing: "easeOutCubic",
+            delay: stagger(80),
+          });
+
+          // Uses block
+          const usesBlock = el.querySelector(".ai-uses");
+          if (usesBlock) {
+            animate(usesBlock, {
+              opacity: [0, 1],
+              translateY: [20, 0],
+              duration: 600,
+              easing: "easeOutCubic",
+              delay: 350,
+            });
+          }
+
+          // Metric cards
+          animate(el.querySelectorAll(".ai-metric"), {
+            opacity: [0, 1],
+            scale: [0.95, 1],
+            duration: 500,
+            easing: "easeOutCubic",
+            delay: stagger(80, { start: 500 }),
+          });
+
+          observer.unobserve(el);
+        }
+      },
+      { rootMargin: "-80px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <SectionWrapper
@@ -42,28 +100,21 @@ export function AIIdentity() {
       <div ref={ref} className="space-y-12">
         {/* AI Tools */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {AI_TOOLS.map((tool, i) => (
-            <motion.div
-              key={tool.name}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
-            >
+          {AI_TOOLS.map((tool) => (
+            <div key={tool.name} className="ai-tool" style={{ opacity: 0 }}>
               <GlowCard className="h-full">
                 <tool.icon size={20} className="mb-3 text-cyan" />
                 <h3 className="mb-1 text-sm font-medium text-text-primary">{tool.name}</h3>
                 <p className="text-xs text-text-secondary">{tool.description}</p>
               </GlowCard>
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* How I use AI */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="rounded-xl border border-white/[0.06] bg-surface p-6 md:p-8"
+        <div
+          className="ai-uses rounded-xl border border-white/[0.06] bg-surface p-6 md:p-8"
+          style={{ opacity: 0 }}
         >
           <h3 className="mb-6 text-lg font-medium text-text-primary">
             How I use AI in production workflows
@@ -76,17 +127,12 @@ export function AIIdentity() {
               </li>
             ))}
           </ul>
-        </motion.div>
+        </div>
 
         {/* Metrics */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {METRICS.map((metric, i) => (
-            <motion.div
-              key={metric.label}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : {}}
-              transition={{ delay: 0.6 + i * 0.1, duration: 0.5 }}
-            >
+          {METRICS.map((metric) => (
+            <div key={metric.label} className="ai-metric" style={{ opacity: 0 }}>
               <GlowCard glowColor="rgba(139, 92, 246, 0.12)">
                 <metric.icon size={16} className="mb-3 text-purple" />
                 <div className="mb-1 text-2xl font-semibold text-text-primary">{metric.value}</div>
@@ -95,7 +141,7 @@ export function AIIdentity() {
                   {metric.label}
                 </div>
               </GlowCard>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

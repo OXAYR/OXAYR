@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import { motion, useInView } from "motion/react";
+import { animate, stagger } from "animejs";
 import { SectionWrapper } from "@/components/section-wrapper";
 import { SITE_CONFIG } from "@/lib/constants";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
@@ -53,7 +53,7 @@ const COMMANDS = [
 
 export function Contact() {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const hasAnimated = useRef(false);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   // Global Cmd+K handler
@@ -68,6 +68,66 @@ export function Contact() {
     return () => document.removeEventListener("keydown", handler);
   }, []);
 
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      el.querySelectorAll(".contact-animate, .terminal-card, .cmd-item, .cmdk-hint").forEach((child) => {
+        (child as HTMLElement).style.opacity = "1";
+        (child as HTMLElement).style.transform = "none";
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+
+          // Terminal card
+          const terminal = el.querySelector(".terminal-card");
+          if (terminal) {
+            animate(terminal, {
+              opacity: [0, 1],
+              translateY: [30, 0],
+              scale: [0.97, 1],
+              duration: 700,
+              easing: "easeOutCubic",
+            });
+          }
+
+          // Command items — type in effect
+          animate(el.querySelectorAll(".cmd-item"), {
+            opacity: [0, 1],
+            translateX: [-15, 0],
+            duration: 400,
+            easing: "easeOutCubic",
+            delay: stagger(100, { start: 300 }),
+          });
+
+          // Cmd+K hint
+          const hint = el.querySelector(".cmdk-hint");
+          if (hint) {
+            animate(hint, {
+              opacity: [0, 1],
+              duration: 600,
+              easing: "easeOutCubic",
+              delay: 800,
+            });
+          }
+
+          observer.unobserve(el);
+        }
+      },
+      { rootMargin: "-80px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <SectionWrapper
@@ -77,38 +137,43 @@ export function Contact() {
         description="Interested in working together? Open the command palette."
       >
         <div ref={ref}>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6 }}
-            className="mx-auto max-w-lg"
-          >
-            {/* Terminal-style command list */}
-            <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-surface">
+          <div className="mx-auto max-w-lg">
+            {/* Terminal-style command list with scanline effect */}
+            <div
+              className="terminal-card scanlines relative overflow-hidden rounded-xl border border-white/[0.08] bg-surface shadow-2xl shadow-cyan/[0.03]"
+              style={{ opacity: 0 }}
+            >
               {/* Terminal header */}
               <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
                 <div className="flex gap-1.5">
-                  <div className="h-2.5 w-2.5 rounded-full bg-white/10" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-white/10" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-white/10" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-red-500/60 transition-colors hover:bg-red-500" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/60 transition-colors hover:bg-yellow-500" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-green-500/60 transition-colors hover:bg-green-500" />
                 </div>
                 <span className="ml-2 text-xs text-text-secondary/50 font-mono">
-                  contact — zsh
+                  uzair@portfolio ~ contact
+                </span>
+                <span className="ml-auto typing-cursor text-xs text-text-secondary/30 font-mono">
+                  zsh
                 </span>
               </div>
 
               {/* Commands */}
               <div className="p-4 font-mono">
-                {COMMANDS.map((cmd, i) => (
-                  <motion.button
+                {/* Prompt line */}
+                <div className="mb-3 flex items-center gap-2 text-xs text-text-secondary/40">
+                  <span className="text-cyan/60">~</span>
+                  <span>Available commands:</span>
+                </div>
+
+                {COMMANDS.map((cmd) => (
+                  <button
                     key={cmd.label}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={isInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ delay: 0.2 + i * 0.1, duration: 0.4 }}
                     onClick={cmd.action}
-                    className="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-white/[0.04]"
+                    className="cmd-item group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-all duration-200 hover:bg-white/[0.06] hover:translate-x-1"
+                    style={{ opacity: 0 }}
                   >
-                    <span className="text-cyan/60">{">"}</span>
+                    <span className="text-cyan/60 transition-colors group-hover:text-cyan">{">"}</span>
                     {cmd.isSvg ? (
                       <cmd.icon width={14} height={14} className="text-text-secondary/50 group-hover:text-cyan transition-colors" />
                     ) : (
@@ -120,19 +185,20 @@ export function Contact() {
                     <span className="ml-auto text-xs text-text-secondary/30 hidden sm:inline">
                       {cmd.description}
                     </span>
-                    <ArrowRight size={12} className="text-text-secondary/0 group-hover:text-text-secondary/40 transition-all" />
-                  </motion.button>
+                    <ArrowRight size={12} className="text-text-secondary/0 group-hover:text-cyan/60 transition-all group-hover:translate-x-0.5" />
+                  </button>
                 ))}
+
+                {/* Bottom prompt */}
+                <div className="mt-3 flex items-center gap-2 text-xs text-text-secondary/30">
+                  <span className="text-cyan/40">~</span>
+                  <span className="typing-cursor">_</span>
+                </div>
               </div>
             </div>
 
             {/* Cmd+K hint */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ delay: 0.8 }}
-              className="mt-4 text-center"
-            >
+            <div className="cmdk-hint mt-4 text-center" style={{ opacity: 0 }}>
               <button
                 onClick={() => setDialogOpen(true)}
                 className="inline-flex items-center gap-2 text-xs text-text-secondary/40 transition-colors hover:text-text-secondary"
@@ -144,8 +210,8 @@ export function Contact() {
                 </kbd>{" "}
                 to open command palette anywhere
               </button>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </SectionWrapper>
 

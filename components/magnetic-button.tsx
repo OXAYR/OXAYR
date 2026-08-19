@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useRef, useState, useCallback } from "react";
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -19,63 +18,75 @@ export function MagneticButton({
   strength = 0.3,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isHovered, setIsHovered] = useState(false);
 
-  const springX = useSpring(x, { stiffness: 300, damping: 20 });
-  const springY = useSpring(y, { stiffness: 300, damping: 20 });
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent) => {
+      if (!ref.current) return;
+      const rect = ref.current.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      setOffset({
+        x: (e.clientX - centerX) * strength,
+        y: (e.clientY - centerY) * strength,
+      });
+    },
+    [strength]
+  );
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set((e.clientX - centerX) * strength);
-    y.set((e.clientY - centerY) * strength);
+  const handleMouseLeave = useCallback(() => {
+    setOffset({ x: 0, y: 0 });
+    setIsHovered(false);
+  }, []);
+
+  const style: React.CSSProperties = {
+    transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+    transition: isHovered
+      ? "transform 0.1s ease-out"
+      : "transform 0.4s ease-out",
   };
 
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
+  const glowStyle: React.CSSProperties = {
+    opacity: isHovered ? 0.4 : 0.2,
+    transition: "opacity 0.3s ease-out",
   };
-
-  const glowOpacity = useTransform(springX, [-20, 0, 20], [0.6, 0.3, 0.6]);
 
   if (href) {
     return (
-      <motion.a
+      <a
         href={href}
         onClick={onClick}
         onMouseMove={handleMouseMove}
+        onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={handleMouseLeave}
-        style={{ x: springX, y: springY }}
+        style={style}
         className={`relative inline-flex cursor-pointer ${className}`}
-        whileTap={{ scale: 0.97 }}
       >
-        <motion.div
+        <div
           className="absolute inset-0 rounded-[inherit] bg-cyan/10 blur-xl"
-          style={{ opacity: glowOpacity }}
+          style={glowStyle}
         />
         <span className="relative z-10">{children}</span>
-      </motion.a>
+      </a>
     );
   }
 
   return (
-    <motion.div
+    <div
       ref={ref}
       onClick={onClick}
       onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
-      style={{ x: springX, y: springY }}
+      style={style}
       className={`relative inline-flex cursor-pointer ${className}`}
-      whileTap={{ scale: 0.97 }}
     >
-      <motion.div
+      <div
         className="absolute inset-0 rounded-[inherit] bg-cyan/10 blur-xl"
-        style={{ opacity: glowOpacity }}
+        style={glowStyle}
       />
       <span className="relative z-10">{children}</span>
-    </motion.div>
+    </div>
   );
 }

@@ -10,18 +10,29 @@ const ICON_MAP = {
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.06] py-12">
+    <footer className="relative border-t border-white/[0.06] py-12">
+      {/* Top border glow beam */}
+      <div
+        className="absolute inset-x-0 top-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.3) 30%, rgba(167, 139, 250, 0.4) 50%, rgba(34, 211, 238, 0.3) 70%, transparent 100%)",
+          boxShadow:
+            "0 0 15px rgba(34, 211, 238, 0.15), 0 0 40px rgba(167, 139, 250, 0.08)",
+        }}
+      />
+
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 md:flex-row">
         <div className="flex flex-col items-center gap-1 md:items-start">
           <span className="font-mono text-sm text-text-secondary">
             {SITE_CONFIG.name}
           </span>
-          <span className="text-xs text-text-secondary/60">
+          <span className="text-xs text-shimmer inline-block">
             Built with Next.js, TypeScript & AI
           </span>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {SOCIAL_LINKS.map(({ label, href, icon }) => {
             const Icon = ICON_MAP[icon];
             return (
@@ -30,7 +41,7 @@ export function Footer() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg p-2 text-text-secondary transition-colors hover:bg-white/[0.06] hover:text-text-primary"
+                className="group rounded-lg p-2.5 text-text-secondary transition-all duration-200 hover:bg-white/[0.06] hover:text-text-primary hover:scale-110 hover:shadow-lg hover:shadow-cyan/5"
                 aria-label={label}
               >
                 <Icon width={18} height={18} />

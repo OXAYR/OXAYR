@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
+import { animate, stagger } from "animejs";
 import { GlowCard } from "@/components/glow-card";
+import { AnimatedCounter } from "@/animations/anime-effects";
 import type { GitHubProfile, GitHubRepo, LanguageStat } from "@/lib/github";
 import { Star, GitFork, ExternalLink, Users, BookOpen, Activity } from "lucide-react";
 
@@ -24,9 +25,67 @@ export function GitHubDashboardClient({
   totalRepos,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const hasAnimated = useRef(false);
 
   const recentContribs = contributions.slice(-364);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      el.querySelectorAll(".gh-animate").forEach((child) => {
+        (child as HTMLElement).style.opacity = "1";
+        (child as HTMLElement).style.transform = "none";
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+
+          // Stat cards
+          animate(el.querySelectorAll(".gh-stat"), {
+            opacity: [0, 1],
+            translateY: [20, 0],
+            duration: 600,
+            easing: "easeOutCubic",
+            delay: stagger(80),
+          });
+
+          // Heatmap
+          const heatmap = el.querySelector(".gh-heatmap");
+          if (heatmap) {
+            animate(heatmap, {
+              opacity: [0, 1],
+              translateY: [20, 0],
+              duration: 600,
+              easing: "easeOutCubic",
+              delay: 350,
+            });
+          }
+
+          // Languages + repos
+          animate(el.querySelectorAll(".gh-panel"), {
+            opacity: [0, 1],
+            translateY: [20, 0],
+            duration: 600,
+            easing: "easeOutCubic",
+            delay: stagger(100, { start: 450 }),
+          });
+
+          observer.unobserve(el);
+        }
+      },
+      { rootMargin: "-80px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div ref={ref} className="space-y-6">
@@ -37,28 +96,24 @@ export function GitHubDashboardClient({
           { label: "Stars Earned", value: totalStars, icon: Star },
           { label: "Followers", value: profile?.followers ?? 0, icon: Users },
           { label: "Contributions", value: recentContribs.reduce((s, c) => s + c.count, 0), icon: Activity },
-        ].map((stat, i) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: i * 0.1, duration: 0.5 }}
-          >
+        ].map((stat) => (
+          <div key={stat.label} className="gh-stat gh-animate" style={{ opacity: 0 }}>
             <GlowCard>
               <stat.icon size={16} className="mb-2 text-cyan/70" />
-              <div className="text-2xl font-semibold text-text-primary">{stat.value}</div>
+              <AnimatedCounter
+                target={stat.value}
+                className="block text-2xl font-semibold text-text-primary"
+              />
               <div className="text-xs text-text-secondary">{stat.label}</div>
             </GlowCard>
-          </motion.div>
+          </div>
         ))}
       </div>
 
       {/* Contribution heatmap */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ delay: 0.4, duration: 0.5 }}
-        className="overflow-hidden rounded-xl border border-white/[0.06] bg-surface p-6"
+      <div
+        className="gh-heatmap gh-animate overflow-hidden rounded-xl border border-white/[0.06] bg-surface p-6"
+        style={{ opacity: 0 }}
       >
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-sm font-medium text-text-primary">Contribution Activity</h3>
@@ -98,19 +153,16 @@ export function GitHubDashboardClient({
           ))}
           <span>More</span>
         </div>
-      </motion.div>
+      </div>
 
       {/* Languages + Top repos */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Language breakdown */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="rounded-xl border border-white/[0.06] bg-surface p-6"
+        <div
+          className="gh-panel gh-animate rounded-xl border border-white/[0.06] bg-surface p-6"
+          style={{ opacity: 0 }}
         >
           <h3 className="mb-4 text-sm font-medium text-text-primary">Languages</h3>
-          {/* Bar chart */}
           <div className="mb-4 flex h-3 overflow-hidden rounded-full">
             {languageStats.slice(0, 6).map((lang) => (
               <div
@@ -137,14 +189,12 @@ export function GitHubDashboardClient({
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Top repos */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          className="rounded-xl border border-white/[0.06] bg-surface p-6 lg:col-span-2"
+        <div
+          className="gh-panel gh-animate rounded-xl border border-white/[0.06] bg-surface p-6 lg:col-span-2"
+          style={{ opacity: 0 }}
         >
           <h3 className="mb-4 text-sm font-medium text-text-primary">Recent Repositories</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -200,7 +250,7 @@ export function GitHubDashboardClient({
               </a>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* View full profile */}

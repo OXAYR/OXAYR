@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import { useRef, useEffect } from "react";
+import { animate } from "animejs";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { GitHubIcon } from "@/components/icons";
@@ -12,6 +13,27 @@ interface Props {
 }
 
 export function CaseStudyClient({ project }: Props) {
+  const articleRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = articleRef.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      el.style.opacity = "1";
+      el.style.transform = "none";
+      return;
+    }
+
+    animate(el, {
+      opacity: [0, 1],
+      translateY: [30, 0],
+      duration: 600,
+      easing: "easeOutCubic",
+    });
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Back link */}
@@ -25,11 +47,10 @@ export function CaseStudyClient({ project }: Props) {
         </Link>
       </div>
 
-      <motion.article
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] as const }}
+      <article
+        ref={articleRef}
         className="mx-auto max-w-4xl px-6 py-16"
+        style={{ opacity: 0 }}
       >
         {/* Header */}
         <header className="mb-16">
@@ -147,7 +168,7 @@ export function CaseStudyClient({ project }: Props) {
             Back to all projects
           </Link>
         </div>
-      </motion.article>
+      </article>
     </div>
   );
 }
