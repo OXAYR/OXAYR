@@ -89,14 +89,14 @@ export function Experience() {
       description="Building production software across AI, media, and enterprise."
     >
       <div ref={ref} className="relative">
-        {/* Animated vertical glow line */}
-        <div className="absolute left-4 top-0 hidden h-full w-px -translate-x-1/2 md:block">
-          <div className="absolute inset-0 bg-white/[0.06]" />
+        {/* Animated vertical glow line track */}
+        <div className="absolute left-[20px] top-4 bottom-4 hidden w-[2px] -translate-x-1/2 rounded-full bg-white/[0.05] md:block">
           <div
-            className="exp-line-inner absolute inset-0 origin-top"
+            className="exp-line-inner absolute inset-x-0 top-0 origin-top rounded-full"
             style={{
-              background: "linear-gradient(180deg, #22d3ee 0%, #a78bfa 50%, #22d3ee 100%)",
-              boxShadow: "0 0 8px rgba(34, 211, 238, 0.3), 0 0 20px rgba(34, 211, 238, 0.1)",
+              height: "100%",
+              background: "linear-gradient(180deg, #22d3ee 0%, #a78bfa 40%, transparent 100%)",
+              boxShadow: "0 0 10px rgba(34, 211, 238, 0.4)",
               opacity: 0,
               transform: "scaleY(0)",
             }}
@@ -107,25 +107,29 @@ export function Experience() {
           {EXPERIENCE.map((exp) => (
             <div
               key={exp.id}
-              className="exp-card relative md:pl-12"
+              className="exp-card relative md:pl-[60px]"
               style={{ opacity: 0 }}
             >
-              {/* Timeline dot with ripple */}
-              <div className="absolute left-4 top-6 hidden -translate-x-1/2 md:block">
+              {/* Timeline dot */}
+              <div className="absolute left-[20px] top-6 hidden -translate-x-1/2 md:block">
                 <div
-                  className={`exp-dot h-3 w-3 rounded-full border-2 ${
-                    exp.current
-                      ? "exp-dot-active border-cyan bg-cyan/40 ripple-pulse"
-                      : "border-white/30 bg-[#09090B]"
-                  }`}
+                  className={`exp-dot relative flex h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-surface shadow-sm transition-all duration-500`}
                   style={{
                     opacity: 0,
-                    color: exp.current ? "#22d3ee" : "rgba(255,255,255,0.2)",
-                    boxShadow: exp.current
-                      ? "0 0 10px rgba(34, 211, 238, 0.5), 0 0 20px rgba(34, 211, 238, 0.2)"
-                      : "none",
                   }}
-                />
+                >
+                  {/* Inner glowing core for active, or subtle core for inactive */}
+                  <div
+                    className={`h-2 w-2 rounded-full ${
+                      exp.current
+                        ? "bg-cyan shadow-[0_0_8px_2px_rgba(34,211,238,0.6)]"
+                        : "bg-white/20"
+                    }`}
+                  />
+                  {exp.current && (
+                    <div className="absolute inset-0 rounded-full border border-cyan/40 animate-ping opacity-50" />
+                  )}
+                </div>
               </div>
 
               <div className="group rounded-xl border border-white/[0.06] bg-surface p-6 transition-all duration-300 hover:border-white/[0.12] hover:bg-surface-hover hover:shadow-lg hover:shadow-cyan/[0.03]">
