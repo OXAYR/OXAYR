@@ -202,24 +202,39 @@ function Stars() {
 }
 
 function ShootingStars() {
-  const [stars, setStars] = useState<{ id: number; top: number; left: number; delay: number }[]>([]);
+  const [stars, setStars] = useState<
+    {
+      id: number;
+      top: number;
+      left: number;
+      delay: number;
+      duration: number;
+      size: number;
+    }[]
+  >([]);
 
   useEffect(() => {
-    // Generate initial shooting stars
+    // Generate a random, sparse amount of shooting stars (1 or 2)
     const generateStars = () => {
-      return Array.from({ length: 6 }).map(() => ({
+      const numStars = Math.random() > 0.5 ? 1 : 2; // Randomly 1 or 2
+
+      return Array.from({ length: numStars }).map(() => ({
         id: Math.random(),
-        top: Math.random() * 80, // percentage (upper 80%)
-        left: Math.random() * 80, // percentage (left 80%)
-        delay: Math.random() * 6, // Random delay up to 6s
+        top: Math.random() * 40, // upper half mostly
+        left: Math.random() * 40, // left half mostly
+        delay: Math.random() * 5, // Random delay up to 5s before they shoot
+        duration: 1 + Math.random() * 2, // 1.5s to 3.5s speed
+        size: 100 + Math.random() * 150,
       }));
     };
-    
+
+    // Initial spawn
     setStars(generateStars());
-    
+
+    // Every 10 to 20 seconds we might see 1 or 2 shooting stars
     const interval = setInterval(() => {
       setStars(generateStars());
-    }, 12000); // Regenerate every 12 seconds to keep it fresh
+    }, 12000);
 
     return () => clearInterval(interval);
   }, []);
@@ -229,34 +244,39 @@ function ShootingStars() {
       {stars.map((star) => (
         <span
           key={star.id}
-          className="absolute h-[1px] w-[150px] rounded-full bg-gradient-to-r from-transparent to-white opacity-0"
+          className="absolute rounded-full opacity-0"
           style={{
             top: `${star.top}%`,
             left: `${star.left}%`,
-            animation: `shootingStar 6s linear infinite`,
+            width: `${star.size}px`,
+            height: "1px",
+            background:
+              "linear-gradient(90deg, transparent, rgba(255,255,255,0.2), white)",
+            // Removed 'infinite' so they only shoot once per generation
+            animation: `shootingStar ${star.duration}s ease-in-out forwards`,
             animationDelay: `${star.delay}s`,
-            transform: 'rotate(35deg)',
+            transform: "rotate(35deg)",
+            transformOrigin: "left center",
           }}
         >
           {/* Glowing head of the shooting star */}
-          <span className="absolute right-0 top-1/2 h-[3px] w-[3px] -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_3px_rgba(255,255,255,0.8)]" />
+          <span className="absolute right-0 top-1/2 h-[2px] w-[2px] -translate-y-1/2 rounded-full bg-white shadow-[0_0_15px_4px_rgba(167,139,250,0.6)]" />
         </span>
       ))}
       <style>{`
         @keyframes shootingStar {
           0% {
-            transform: rotate(35deg) translateX(-300px);
+            transform: rotate(35deg) translateX(-500px);
             opacity: 0;
-          }
-          2% {
-            opacity: 1;
           }
           10% {
-            transform: rotate(35deg) translateX(1000px);
-            opacity: 0;
+            opacity: 1;
+          }
+          70% {
+            opacity: 1;
           }
           100% {
-            transform: rotate(35deg) translateX(1000px);
+            transform: rotate(35deg) translateX(3000px);
             opacity: 0;
           }
         }
@@ -271,7 +291,11 @@ export function Starfield() {
       <Canvas
         camera={{ position: [0, 0, 18], fov: 60 }}
         dpr={[1, 1.5]}
-        gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+        gl={{
+          antialias: false,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
         style={{ background: "transparent" }}
       >
         <Stars />
