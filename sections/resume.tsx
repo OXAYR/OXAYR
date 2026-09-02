@@ -90,7 +90,7 @@ export function Resume() {
                 <div className="space-y-3 pl-5">
                   {[
                     { role: "Software Engineer", company: "Folium AI", period: "2025–Present" },
-                    { role: "Frontend Developer", company: "Seven Eight Six Media", period: "2024–2025" },
+                    { role: "Full Stack Developer", company: "Seven Eight Six Media", period: "2024–2025" },
                     { role: "Junior Software Engineer", company: "Teqniqe Tech", period: "2023–2024" },
                   ].map((job) => (
                     <div key={job.company} className="flex items-start justify-between">
@@ -118,7 +118,7 @@ export function Resume() {
                     Bachelor&apos;s in Computer Science
                   </p>
                   <p className="text-xs text-text-secondary">
-                    University of Lahore · 2020–2024
+                    Government College University, Lahore · 2020–2024
                   </p>
                 </div>
               </div>

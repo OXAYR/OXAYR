@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) return {};
 
-  const title = `${project.title} — Case Study by Muhammad Uzair Maqsood`;
+  const title = `${project.title} — Case Study`;
   const description = `${project.category} project: ${project.challenge.slice(0, 155)}`;
 
   return {
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       images: [
         {
-          url: "/og-image.png",
+          url: "/opengraph-image",
           width: 1200,
           height: 630,
           alt: title,

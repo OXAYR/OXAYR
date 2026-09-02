@@ -42,7 +42,7 @@ export const PROJECTS: Project[] = [
     challenge:
       "Design a clinical analytics dashboard for NHS healthcare providers to visualize patient data, track KPIs, and generate compliance reports with strict data privacy requirements.",
     architecture:
-      "Next.js with server-side rendering for HIPAA-aligned data handling, Chart.js for interactive visualizations, role-based access control, and audit logging.",
+      "Next.js with server-side rendering, Chart.js for interactive clinical visualizations, role-based access control, and audit logging.",
     techStack: ["Next.js", "React", "TypeScript", "Chart.js", "TailwindCSS"],
     performanceWins: [
       "Server-side data aggregation reducing client computation by 60%",

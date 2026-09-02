@@ -252,8 +252,10 @@ function ShootingStars() {
             height: "1px",
             background:
               "linear-gradient(90deg, transparent, rgba(255,255,255,0.2), white)",
-            // Removed 'infinite' so they only shoot once per generation
-            animation: `shootingStar ${star.duration}s ease-in-out forwards`,
+            animationName: "shootingStar",
+            animationDuration: `${star.duration}s`,
+            animationTimingFunction: "ease-in-out",
+            animationFillMode: "forwards",
             animationDelay: `${star.delay}s`,
             transform: "rotate(35deg)",
             transformOrigin: "left center",

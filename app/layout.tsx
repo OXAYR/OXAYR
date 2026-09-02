@@ -1,16 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE_CONFIG } from "@/lib/constants";
+import { PROFILE } from "@/content/profile";
 import "./globals.css";
+import "./portfolio-polish.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
+const inter = localFont({
+  src: "../public/fonts/inter-latin.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#09090B",
+  themeColor: "#f6f5ef",
   width: "device-width",
   initialScale: 1,
 };
@@ -76,7 +79,7 @@ const personJsonLd = {
   "@id": `${SITE_CONFIG.url}/#person`,
   name: SITE_CONFIG.name,
   url: SITE_CONFIG.url,
-  image: `${SITE_CONFIG.url}${SITE_CONFIG.ogImage}`,
+  image: `${SITE_CONFIG.url}${PROFILE.portrait}`,
   jobTitle: SITE_CONFIG.role,
   description: SITE_CONFIG.description,
   worksFor: {
@@ -85,8 +88,7 @@ const personJsonLd = {
   },
   alumniOf: {
     "@type": "CollegeOrUniversity",
-    name: "University of Lahore",
-    sameAs: "https://www.uol.edu.pk/",
+    name: PROFILE.education.institution,
   },
   address: {
     "@type": "PostalAddress",
@@ -141,9 +143,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
-        <link rel="canonical" href={SITE_CONFIG.url} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -158,9 +159,6 @@ export default function RootLayout({
       <body
         className={`${inter.variable} font-sans antialiased`}
       >
-        {/* Animated gradient mesh background — GPU-accelerated CSS */}
-        <div className="gradient-mesh" aria-hidden="true" />
-
         {children}
       </body>
     </html>

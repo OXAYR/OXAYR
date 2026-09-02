@@ -1,161 +1,51 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { cn } from "@/lib/utils";
-import { NAV_ITEMS } from "@/lib/constants";
-import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
-export function Navigation() {
-  const [activeSection, setActiveSection] = useState("work");
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLDivElement>(null);
+const links = [{ label: "Work", id: "work" }, { label: "About", id: "about" }, { label: "Experience", id: "experience" }];
 
-  // Update navbar styling on scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Smoothly position active pill indicator
-  const updatePill = useCallback(() => {
-    if (!pillRef.current || !containerRef.current) return;
-
-    const activeBtn = containerRef.current.querySelector<HTMLButtonElement>(
-      `[data-section="${activeSection}"]`
-    );
-
-    if (!activeBtn) {
-      pillRef.current.style.opacity = "0";
-      return;
-    }
-
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const btnRect = activeBtn.getBoundingClientRect();
-
-    pillRef.current.style.opacity = "1";
-    pillRef.current.style.left = `${btnRect.left - containerRect.left}px`;
-    pillRef.current.style.width = `${btnRect.width}px`;
-  }, [activeSection]);
+export function Navigation({ isProject = false }: { isProject?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    updatePill();
-    window.addEventListener("resize", updatePill);
-    return () => window.removeEventListener("resize", updatePill);
-  }, [updatePill]);
-
-  // Section observer to update active section on scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-30% 0px -40% 0px" }
-    );
-
-    NAV_ITEMS.forEach(({ href }) => {
-      const el = document.querySelector(href);
-      if (el) observer.observe(el);
+    if (isProject) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) setActive(entry.target.id); });
+    }, { rootMargin: "-15% 0px -65% 0px" });
+    ["hero", ...links.map((link) => link.id), "skills", "contact"].forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
     });
-
     return () => observer.disconnect();
-  }, []);
+  }, [isProject]);
 
-  const scrollTo = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-      setIsMobileOpen(false);
-    }
-  };
+  useEffect(() => {
+    if (!open) return;
+    menuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); toggleRef.current?.focus(); } };
+    const resize = () => { if (window.innerWidth > 760) setOpen(false); };
+    document.addEventListener("keydown", close);
+    window.addEventListener("resize", resize);
+    return () => { document.removeEventListener("keydown", close); window.removeEventListener("resize", resize); };
+  }, [open]);
 
-  return (
-    <>
-      <nav
-        className={cn(
-          "fixed top-5 left-1/2 z-50 -translate-x-1/2 transition-all duration-300",
-          "rounded-full border border-white/[0.1] bg-[#09090B]/85 px-2 py-1.5 shadow-2xl shadow-black/60 backdrop-blur-xl",
-          isScrolled ? "border-white/[0.15] bg-[#09090B]/95 shadow-cyan/5" : ""
-        )}
-      >
-        {/* Desktop items */}
-        <div ref={containerRef} className="relative hidden items-center gap-1 md:flex">
-          {/* Active pill background */}
-          <div
-            ref={pillRef}
-            className="absolute top-0 bottom-0 rounded-full border border-white/10 bg-white/[0.12] transition-all duration-300 ease-out"
-            style={{
-              opacity: 0,
-              boxShadow: "0 0 16px rgba(34, 211, 238, 0.12)",
-            }}
-          />
-
-          {NAV_ITEMS.map(({ label, href }) => {
-            const sectionId = href.slice(1);
-            const isActive = activeSection === sectionId;
-
-            return (
-              <button
-                key={href}
-                data-section={sectionId}
-                onClick={() => scrollTo(href)}
-                className={cn(
-                  "relative z-10 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200",
-                  isActive
-                    ? "text-text-primary font-semibold"
-                    : "text-text-secondary hover:text-text-primary"
-                )}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-text-primary md:hidden"
-        >
-          {isMobileOpen ? <X size={18} /> : <Menu size={18} />}
-          <span>Menu</span>
-        </button>
-      </nav>
-
-      {/* Mobile menu */}
-      {isMobileOpen && (
-        <div className="fixed inset-x-4 top-20 z-40 rounded-2xl border border-white/[0.12] bg-[#09090B]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden">
-          <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map(({ label, href }) => {
-              const sectionId = href.slice(1);
-              const isActive = activeSection === sectionId;
-
-              return (
-                <button
-                  key={href}
-                  onClick={() => scrollTo(href)}
-                  className={cn(
-                    "rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-white/[0.12] text-text-primary font-semibold"
-                      : "text-text-secondary hover:text-text-primary hover:bg-white/[0.05]"
-                  )}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </>
-  );
+  const sectionHref = (id: string) => `${isProject ? "/" : ""}#${id}`;
+  return <header className="site-header">
+    <a href="#main-content" className="skip-link">Skip to content</a>
+    <div className="shell header-inner">
+      <Link href="/" className="wordmark" aria-label="Uzair Maqsood home">uzair<span className="brand-dot">.</span><span className="wordmark-caption">ENGINEER & CREATIVE THINKER</span></Link>
+      <nav aria-label="Main navigation" className="desktop-nav">{links.map(({ label, id }) => <a href={sectionHref(id)} key={id} className={active === id ? "active" : ""} aria-current={active === id ? "location" : undefined}>{label}</a>)}</nav>
+      <a className="header-contact" href={sectionHref("contact")}>Let’s talk <ArrowUpRight size={16} /></a>
+      <button ref={toggleRef} className="menu-toggle" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-navigation">{open ? <X size={22} /> : <Menu size={22} />}</button>
+    </div>
+    {open && <div ref={menuRef} id="mobile-navigation" className="mobile-nav" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== toggleRef.current) setOpen(false); }}>
+      <nav aria-label="Mobile navigation">{[...links, { label: "Contact", id: "contact" }].map(({ label, id }, index) => <a key={id} href={sectionHref(id)} onClick={() => setOpen(false)}><span className="eyebrow">0{index + 1}</span>{label}<ArrowUpRight size={24} /></a>)}</nav>
+      <p className="eyebrow">BASED IN LAHORE. OPEN TO THE WORLD.</p>
+    </div>}
+  </header>;
 }

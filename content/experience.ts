@@ -20,11 +20,11 @@ export const EXPERIENCE: ExperienceEntry[] = [
     period: "Nov 2025 — Present",
     current: true,
     description:
-      "Developing scalable frontend features using Next.js 15/16, React, and TypeScript. Managing monorepo architecture with Turborepo, building Django REST Framework APIs, and integrating Amazon Cognito & Google SSO.",
+      "Building production frontend features with React, Next.js, and TypeScript, and shared packages with Turborepo. Contributing to Django REST Framework APIs as a junior backend resource, alongside authentication with Amazon Cognito and Google SSO.",
     impact: [
       {
         metric: "35% faster",
-        description: "Application performance via server components & dynamic routing",
+        description: "Application performance via server components, dynamic routing & code splitting",
       },
       {
         metric: "40% reduction",
@@ -44,7 +44,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
   {
     id: "786-media",
     company: "Seven Eight Six Media Group, Lahore",
-    role: "Frontend Developer",
+    role: "Full Stack Developer",
     period: "Feb 2024 — Oct 2025",
     current: false,
     description:
@@ -56,7 +56,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
       },
       {
         metric: "+20 points",
-        description: "Lighthouse performance score increase with sub-2s load times",
+        description: "Lighthouse performance score increase through lazy loading and code splitting",
       },
       {
         metric: "200% growth",
@@ -76,7 +76,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     impact: [
       {
         metric: "15% gain",
-        description: "In page load performance by refactoring legacy CSS & lazy loading",
+        description: "In page load performance by refactoring legacy CSS & optimizing images",
       },
       {
         metric: "RBAC Auth",

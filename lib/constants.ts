@@ -1,10 +1,10 @@
 export const SITE_CONFIG = {
   name: "Muhammad Uzair Maqsood",
-  title: "Muhammad Uzair Maqsood — Frontend Developer & Software Engineer",
+  title: "Uzair Maqsood — Thoughtful interfaces. Solid engineering.",
   description:
-    "Results-driven Frontend Developer and Software Engineer based in Lahore, Pakistan with 3+ years of experience building scalable, production-grade web and mobile applications using React.js, Next.js, Vue 3, TypeScript, React Native, and Django. Currently working at Folium AI.",
+    "Muhammad Uzair Maqsood is a full-stack developer based in Lahore, with deep frontend experience in React, Next.js, Vue, and React Native, and backend contributions in Django. Building production software since 2023. Open to remote opportunities.",
   url: "https://oxayr.vercel.app",
-  ogImage: "/og-image.png",
+  ogImage: "/opengraph-image",
   github: "https://github.com/OXAYR",
   linkedin: "https://www.linkedin.com/in/uzair-maqsood-se1a6050267/",
   email: "uzairmaqsood451@gmail.com",

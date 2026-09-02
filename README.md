@@ -17,7 +17,7 @@ I'm a **Software Engineer** at **Folium AI** based in **Lahore, Pakistan**, with
 I specialize in crafting performant frontends with **React, Next.js, and Vue 3**, building robust backends with **Django & Node.js**, and shipping cross-platform mobile apps with **React Native**.
 
 - 🏢 Currently working at **Folium AI** — building Next.js 16 + Django monorepo products
-- 🎓 **BS Computer Science** — University of Lahore (2020–2024)
+- 🎓 **BSc Computer Science** — Government College University, Lahore (2020–2024)
 - ⚡ Passionate about **Core Web Vitals**, **SSR/SSG/ISR**, and **AI-augmented development**
 - 🌍 Portfolio → [**oxayr.vercel.app**](https://oxayr.vercel.app)
 

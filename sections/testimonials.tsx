@@ -1,161 +1,35 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
-import { animate } from "animejs";
-import { SectionWrapper } from "@/components/section-wrapper";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Quote, Plus } from "lucide-react";
 import { TESTIMONIALS } from "@/content/testimonials";
-import { GlowCard } from "@/components/glow-card";
-import { LinkedInIcon } from "@/components/icons";
-import { Quote, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { SITE_CONFIG } from "@/lib/constants";
 
 export function Testimonials() {
-  const ref = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const animateCardIn = useCallback(() => {
-    if (!cardRef.current) return;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    animate(cardRef.current, {
-      opacity: [0, 1],
-      translateX: [20, 0],
-      duration: 400,
-      easing: "easeOutCubic",
-    });
-  }, []);
-
-  const nextSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % TESTIMONIALS.length);
-  }, []);
-
-  const prevSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
-  }, []);
-
-  // Animate on slide change
-  useEffect(() => {
-    animateCardIn();
-  }, [currentIndex, animateCardIn]);
-
-  // Auto-rotate every 6 seconds unless paused
-  useEffect(() => {
-    if (isPaused) return;
-    const interval = setInterval(nextSlide, 6000);
-    return () => clearInterval(interval);
-  }, [isPaused, nextSlide]);
-
-  const current = TESTIMONIALS[currentIndex];
+  const [index, setIndex] = useState(0);
+  const testimonial = TESTIMONIALS[index];
 
   return (
-    <SectionWrapper
-      id="testimonials"
-      label="Endorsements"
-      title="LinkedIn Recommendations"
-      description="What architects, managers, and engineering peers say about working with me."
-    >
-      <div ref={ref} className="relative mx-auto max-w-3xl w-full">
-        {/* Fixed Height Carousel Container */}
-        <div
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          className="relative h-[420px] sm:h-[380px] md:h-[360px] w-full"
-        >
-          <div ref={cardRef} className="h-full w-full">
-            <GlowCard
-              className="h-full w-full p-6 md:p-8"
-              glowColor="rgba(34, 211, 238, 0.15)"
-            >
-              {/* Upper Content Area */}
-              <div className="flex flex-1 flex-col overflow-hidden pb-2">
-                {/* Header */}
-                <div className="mb-4 flex shrink-0 items-center justify-between">
-                  <div className="flex items-center gap-2 text-cyan">
-                    <Quote size={22} className="rotate-180 opacity-80" />
-                    <span className="text-xs font-semibold tracking-wider uppercase text-text-secondary/70">
-                      Recommendation {currentIndex + 1} of {TESTIMONIALS.length}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-xs text-text-secondary">
-                    <LinkedInIcon width={13} height={13} className="text-[#0a66c2]" />
-                    <span>Verified LinkedIn</span>
-                  </div>
-                </div>
-
-                {/* Quote text */}
-                <div className="flex-1 overflow-y-auto pr-1">
-                  <p className="text-sm leading-relaxed text-text-secondary md:text-base italic">
-                    &ldquo;{current.quote}&rdquo;
-                  </p>
-                </div>
-              </div>
-
-              {/* Author Footer */}
-              <div className="mt-auto shrink-0 border-t border-white/[0.08] pt-4">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h4 className="text-base font-semibold text-text-primary">
-                      {current.author}
-                    </h4>
-                    <p className="text-xs font-medium text-cyan">
-                      {current.role}
-                    </p>
-                  </div>
-                  <div className="flex flex-col sm:items-end text-xs text-text-secondary/60">
-                    <span>{current.relationship}</span>
-                    <span>{current.date}</span>
-                  </div>
-                </div>
-              </div>
-            </GlowCard>
+    <section className="shell section-space testimonial-section" aria-labelledby="testimonial-heading">
+      <div className="section-topline"><h2 id="testimonial-heading" className="eyebrow"><span className="orange-dot" /> 05 / BETTER TOGETHER</h2><a href={`${SITE_CONFIG.linkedin}details/recommendations/`} target="_blank" rel="noopener noreferrer" className="text-link">LinkedIn recommendations <ArrowUpRight size={15} /></a></div>
+      <div className="testimonial-grid" data-reveal>
+        <Quote className="quote-mark" size={70} strokeWidth={1} aria-hidden="true" />
+        <div className="testimonial-content">
+          <div aria-live="polite" aria-atomic="true">
+            <blockquote key={testimonial.id} className="testimonial-excerpt">“{testimonial.excerpt}”</blockquote>
+            <div className="testimonial-person"><span className="person-initials" aria-hidden="true">{testimonial.author.split(" ").slice(0, 2).map((name) => name[0]).join("")}</span><div><strong>{testimonial.author}</strong><p>{testimonial.role}<span className="inline-dot">·</span>{testimonial.relationship}</p></div></div>
           </div>
-        </div>
-
-        {/* Carousel Navigation Controls & Indicators */}
-        <div className="mt-8 flex items-center justify-between px-2">
-          {/* Arrow buttons */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={prevSlide}
-              aria-label="Previous recommendation"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-text-secondary transition-all hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-text-primary"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              onClick={nextSlide}
-              aria-label="Next recommendation"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-text-secondary transition-all hover:border-white/[0.2] hover:bg-white/[0.08] hover:text-text-primary"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-
-          {/* Progress dots */}
-          <div className="flex items-center gap-2">
-            {TESTIMONIALS.map((item, idx) => (
-              <button
-                key={item.id}
-                onClick={() => setCurrentIndex(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  currentIndex === idx
-                    ? "w-8 bg-cyan"
-                    : "w-2 bg-white/20 hover:bg-white/40"
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Auto-play status */}
-          <div className="hidden items-center gap-1.5 text-xs text-text-secondary/50 sm:flex">
-            {isPaused ? <Pause size={12} /> : <Play size={12} className="animate-pulse text-cyan" />}
-            <span>{isPaused ? "Paused" : "Auto-playing"}</span>
-          </div>
+          <details className="full-recommendation" key={testimonial.id}>
+            <summary>Read the full recommendation <Plus size={14} /></summary>
+            <blockquote>{testimonial.quote}</blockquote>
+            <span className="eyebrow">{testimonial.date}</span>
+          </details>
         </div>
       </div>
-    </SectionWrapper>
+      <div className="testimonial-controls">
+        <span className="eyebrow">GOOD PEOPLE. SHARED AMBITION.</span>
+        <div><span className="eyebrow">0{index + 1} <span className="muted-heading">/ 0{TESTIMONIALS.length}</span></span><button className="round-button" onClick={() => setIndex((index + TESTIMONIALS.length - 1) % TESTIMONIALS.length)} aria-label="Previous recommendation"><ArrowLeft size={18} /></button><button className="round-button" onClick={() => setIndex((index + 1) % TESTIMONIALS.length)} aria-label="Next recommendation"><ArrowRight size={18} /></button></div>
+      </div>
+    </section>
   );
 }
