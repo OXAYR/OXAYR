@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { Hero } from "@/sections/hero";
+import { World } from "@/components/world/world";
 import { Projects } from "@/sections/projects";
 import { About } from "@/sections/about";
 import { Experience } from "@/sections/experience";
@@ -23,9 +23,9 @@ export default function Home() {
       <Navigation />
       <PageMotion />
       <main id="main-content">
-        <Hero />
-        <Impact />
+        <World />
         <Projects />
+        <Impact />
         <About />
         <Experience />
         <Skills />

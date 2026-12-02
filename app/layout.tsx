@@ -3,17 +3,16 @@ import localFont from "next/font/local";
 import { SITE_CONFIG } from "@/lib/constants";
 import { PROFILE } from "@/content/profile";
 import "./globals.css";
-import "./portfolio-polish.css";
 
-const inter = localFont({
-  src: "../public/fonts/inter-latin.woff2",
+const archivo = localFont({
+  src: "../public/fonts/archivo/archivo-latin.woff2",
   weight: "100 900",
-  variable: "--font-inter",
+  variable: "--font-archivo",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f6f5ef",
+  themeColor: "#f3f2ee",
   width: "device-width",
   initialScale: 1,
 };
@@ -157,7 +156,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} font-sans antialiased`}
+        className={archivo.variable}
       >
         {children}
       </body>

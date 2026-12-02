@@ -1,40 +1,47 @@
+"use client";
+
 import Image from "next/image";
-import { ArrowUpRight, Asterisk, Globe2, MessagesSquare, Layers3 } from "lucide-react";
+import { useRef, type PointerEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/constants";
 import { PROFILE } from "@/content/profile";
-import { DepthSurface } from "@/components/depth-surface";
+import { Kinetic } from "@/components/kinetic";
 
 export function About() {
+  const card = useRef<HTMLDivElement>(null);
+  // The portrait plate turns toward the cursor; its caption and outline sit on separate depth planes.
+  const tilt = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = event.currentTarget.getBoundingClientRect();
+    card.current?.style.setProperty("--px", ((event.clientX - r.left) / r.width - 0.5).toFixed(3));
+    card.current?.style.setProperty("--py", ((event.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+  const reset = () => { card.current?.style.removeProperty("--px"); card.current?.style.removeProperty("--py"); };
+
   return (
-    <section id="about" className="about-section" aria-labelledby="about-heading">
-      <div className="shell section-space">
-        <div className="section-topline"><span className="eyebrow"><span className="orange-dot" /> 02 / THE PERSON BEHIND THE PIXELS</span><span className="eyebrow">CURIOUS BY DEFAULT</span></div>
-        <div className="personal-about">
-          <div className="portrait-composition" data-reveal>
-            <div className="portrait-orbit" aria-hidden="true" />
-            <DepthSurface className="portrait-depth">
-              <figure className="portrait-card">
-                <div className="portrait-image"><Image src={PROFILE.portrait} width={500} height={500} sizes="(max-width: 760px) 80vw, 360px" alt="Muhammad Uzair Maqsood" /></div>
-                <figcaption><span>Uzair Maqsood<span>ENGINEER. BUILDER. ALWAYS LEARNING.</span></span><Asterisk size={27} /></figcaption>
-              </figure>
-            </DepthSurface>
-            <div className="portrait-stamp"><Asterisk size={17} /><span>ROOTED IN LAHORE.<br />OPEN TO THE WORLD.</span></div>
-            <span className="portrait-coordinate eyebrow">31.5204° N / 74.3587° E</span>
+    <section id="about" className="sw-sheet sw-sheet--paper sw-enter" aria-labelledby="about-heading">
+      <div className="sw-head">
+        <Kinetic id="about-heading" text={"An engineer’s mind.\nA maker’s instinct."} />
+      </div>
+      <div className="sw-about-grid">
+        <figure className="sw-portrait" onPointerMove={tilt} onPointerLeave={reset}>
+          <div ref={card} className="sw-portrait-card">
+            <Image src={PROFILE.portrait} width={500} height={500} sizes="(max-width: 900px) 80vw, 40vw" alt="Muhammad Uzair Maqsood" />
+            <figcaption className="sw-label">Uzair Maqsood · Lahore</figcaption>
           </div>
-          <div className="about-copy personal-copy" data-reveal>
-            <h2 id="about-heading">An engineer’s mind.<br />A maker’s <span className="serif-word">instinct.</span></h2>
-            <p className="about-lead">I’m Uzair. I care about how things work.<br /><span>And how they feel to use.</span></p>
-            <p>I’m a full-stack developer with almost four years of experience, grounded in frontend engineering. I build web experiences with React, Next.js, and Vue, and mobile interfaces with React Native.</p>
-            <p>At Folium AI, I work on frontend architecture, shared component libraries, and authentication. I’m also growing my backend practice through hands-on contributions to Django REST Framework APIs.</p>
-            <p>The part I enjoy most? Making a complicated thing feel simple—and leaving a thoughtful foundation for the next person.</p>
-            <a href={SITE_CONFIG.linkedin} target="_blank" rel="noopener noreferrer" className="text-link">Get to know me on LinkedIn <ArrowUpRight size={16} /></a>
-          </div>
+        </figure>
+        <div className="sw-about-copy">
+          <p className="lead">I care about how things work. And how they feel to use.</p>
+          <p>I’m a full-stack developer with almost four years of experience, grounded in frontend engineering. I build web experiences with React, Next.js and Vue, and mobile interfaces with React Native.</p>
+          <p>At Folium AI, I work on frontend architecture, shared component libraries and authentication. I’m also growing my backend practice through hands-on contributions to Django REST Framework APIs.</p>
+          <p>The part I enjoy most? Making a complicated thing feel simple, and leaving a thoughtful foundation for the next person.</p>
+          <a href={SITE_CONFIG.linkedin} target="_blank" rel="noopener noreferrer" className="sw-link" style={{ width: "fit-content" }}>Get to know me on LinkedIn <ArrowUpRight size={16} /></a>
         </div>
-        <div className="working-principles" data-reveal>
-          <div><Globe2 size={21} /><h3>Based here. Thinking globally.</h3><p>Lahore, Pakistan · UTC+5.<br />Open to joining a remote product team.</p></div>
-          <div><MessagesSquare size={21} /><h3>Clear communication, always.</h3><p>{PROFILE.languages[0]}<br />{PROFILE.languages[1]}</p></div>
-          <div><Layers3 size={21} /><h3>Built for the next chapter.</h3><p>Reusable components, accessible interfaces,<br />and performance that holds up.</p></div>
-        </div>
+        <dl className="sw-facts">
+          <div><dt>Based in Lahore</dt><dd>Pakistan · UTC+5. Open to joining a remote product team.</dd></div>
+          <div><dt>Clear communication</dt><dd>{PROFILE.languages[0]} · {PROFILE.languages[1]}</dd></div>
+          <div><dt>Built to last</dt><dd>Reusable components, accessible interfaces and performance that holds up.</dd></div>
+        </dl>
       </div>
     </section>
   );
