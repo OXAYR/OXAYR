@@ -26,9 +26,13 @@ export function About() {
       <div className="sw-about-grid">
         <figure className="sw-portrait" onPointerMove={tilt} onPointerLeave={reset}>
           <div ref={card} className="sw-portrait-card">
-            <Image src={PROFILE.portrait} width={500} height={500} sizes="(max-width: 900px) 80vw, 40vw" alt="Muhammad Uzair Maqsood" />
-            <figcaption className="sw-label">Uzair Maqsood · Lahore</figcaption>
+            <svg className="sw-portrait-ring" viewBox="0 0 400 400" aria-hidden="true">
+              <defs><path id="portrait-ring" d="M200,200 m-182,0 a182,182 0 1,1 364,0 a182,182 0 1,1 -364,0" /></defs>
+              <text><textPath href="#portrait-ring" textLength="1140" lengthAdjust="spacing">Frontend engineer · Lahore, Pakistan · Building since {PROFILE.started} · Open to remote ·</textPath></text>
+            </svg>
+            <div className="sw-portrait-disc"><Image src={PROFILE.portrait} width={500} height={500} sizes="(max-width: 900px) 70vw, 34vw" alt="Muhammad Uzair Maqsood" /></div>
           </div>
+          <figcaption className="sw-label">Uzair Maqsood <span>Software Engineer, Folium AI</span></figcaption>
         </figure>
         <div className="sw-about-copy">
           <p className="lead">I care about how things work. And how they feel to use.</p>

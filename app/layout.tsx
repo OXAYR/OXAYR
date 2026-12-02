@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SITE_CONFIG } from "@/lib/constants";
 import { PROFILE } from "@/content/profile";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const archivo = localFont({

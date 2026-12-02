@@ -57,7 +57,16 @@ export function Projects() {
       const rect = el.getBoundingClientRect();
       window.scrollTo({ top: window.scrollY + rect.top + (i / (posters.length - 1)) * (rect.height - window.innerHeight), behavior: "smooth" });
     };
+    // A soft light follows the cursor across the card surface and its border.
+    const light = (event: PointerEvent) => {
+      const card = (event.target as Element).closest<HTMLElement>(".sw-poster > a");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - r.left}px`);
+      card.style.setProperty("--my", `${event.clientY - r.top}px`);
+    };
     update();
+    el.addEventListener("pointermove", light);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     el.addEventListener("focusin", focus);
@@ -65,6 +74,7 @@ export function Projects() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       el.removeEventListener("focusin", focus);
+      el.removeEventListener("pointermove", light);
       cancelAnimationFrame(frame);
     };
   }, [reduced]);

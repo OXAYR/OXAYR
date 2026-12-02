@@ -99,7 +99,7 @@ export function World() {
         </div>
       )}
       {/* Readers and small screens also get the projects as a plain list. */}
-      {station === "work" && <div className="w-work-list"><MonitorList /></div>}
+      {station === "work" && <div className="w-work-list" data-lenis-prevent><MonitorList /></div>}
     </section>
   );
 }
@@ -108,7 +108,7 @@ function MonitorSite({ onClose }: { onClose: () => void }) {
   return (
     <div className="w-screen">
       <div className="w-screen-bar"><span /><span /><span /><b>uzair.dev/work</b><button onClick={onClose}>Back to room</button></div>
-      <div className="w-screen-body">
+      <div className="w-screen-body" data-lenis-prevent>
         <p className="w-screen-kicker">Selected work · {projects.length} projects</p>
         <MonitorList />
       </div>
@@ -136,7 +136,7 @@ function MonitorList() {
 function Panel({ station, onClose, go }: { station: Station; onClose: () => void; go: (s: Station) => void }) {
   const next = ORDER[(ORDER.indexOf(station) + 1) % ORDER.length];
   return (
-    <aside className="w-panel" key={station} aria-live="polite">
+    <aside className="w-panel" key={station} aria-live="polite" data-lenis-prevent>
       <div className="w-panel-top">
         <span className="w-kicker">{STATIONS[station].label}</span>
         <button className="w-icon" onClick={onClose} aria-label="Back to the room"><X size={18} /></button>

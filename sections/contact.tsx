@@ -18,6 +18,7 @@ export function Contact() {
 
   return (
     <section id="contact" className="sw-sheet sw-sheet--ink sw-contact" aria-labelledby="contact-heading">
+      <div className="sw-moon" aria-hidden="true" />
       <div className="sw-contact-top sw-label"><span>Have something good in mind?</span><span>Open to remote roles</span></div>
       <a href={`mailto:${SITE_CONFIG.email}`} className="sw-contact-head">
         <Kinetic id="contact-heading" className="" text={"Let’s build\nsomething great."} />

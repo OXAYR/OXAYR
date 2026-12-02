@@ -15,10 +15,10 @@ export function Skills() {
     <section id="skills" className="sw-sheet sw-sheet--paper sw-enter" aria-labelledby="skills-heading">
       <div className="sw-head">
         <Kinetic id="skills-heading" text={"The right\ntools."} />
-        <p>Drag the sphere. Frontend tools are set largest. <a className="sw-link" href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a></p>
+        <p>Each line on the globe joins one family of tools. Frontend, my home ground, glows warmest. <a className="sw-link" href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a></p>
       </div>
       <div className="sw-skills-grid">
-        <SkillGlobe skills={toolkit.flatMap((group) => group.skills)} />
+        <SkillGlobe groups={toolkit.map(({ title, skills }) => ({ title, skills }))} />
         <ul className="sw-toolkit">
           {toolkit.map(({ title, description, skills }) => (
             <li key={title}><h3>{title}</h3><p>{description}</p><p className="tags">{skills.join(" · ")}</p></li>

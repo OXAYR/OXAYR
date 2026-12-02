@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Lenis from "lenis";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 /** Kinetic headings + the cursor follower. Content is visible until this runs, so nothing hides without JS. */
@@ -23,6 +24,13 @@ export function PageMotion() {
       observer.disconnect();
       document.documentElement.classList.remove("sw-js");
     };
+  }, [reduced]);
+
+  // Inertia scrolling; scrollable panels opt out with data-lenis-prevent.
+  useEffect(() => {
+    if (reduced) return;
+    const lenis = new Lenis({ autoRaf: true, anchors: { offset: -72 }, lerp: 0.09 });
+    return () => lenis.destroy();
   }, [reduced]);
 
   useEffect(() => {
