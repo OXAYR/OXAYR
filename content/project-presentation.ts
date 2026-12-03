@@ -1,8 +1,9 @@
-export const PROJECT_PRESENTATION: Record<string, { summary: string; headline: string; color: string; number: string }> = {
-  "nhs-dashboard": { summary: "Making complex clinical data clear and actionable.", headline: "Clarity for the people who care.", color: "blue", number: "01" },
-  "hijaz-world": { summary: "A connected learning experience, built to grow.", headline: "A world of learning. One platform.", color: "green", number: "02" },
-  "car-rental": { summary: "A considered booking journey for premium travel.", headline: "The journey begins here.", color: "sand", number: "03" },
-  "fintech-chat": { summary: "Bringing financial conversations closer, in real time.", headline: "Better conversations. By design.", color: "violet", number: "04" },
-  "budget-prediction": { summary: "Turning spending patterns into a clearer financial picture.", headline: "A little foresight goes a long way.", color: "sand", number: "05" },
-  "movie-platform": { summary: "Less searching. More discovering your next great film.", headline: "Find your next favorite.", color: "violet", number: "06" },
+export const PROJECT_PRESENTATION: Record<string, { summary: string; headline: string; number: string }> = {
+  timechange: { summary: "An AI assistant that builds your event and its website.", headline: "Tell Emily the event. She builds the website.", number: "01" },
+  billwell: { summary: "AI that catches billing differences.", headline: "Every bill, double-checked by AI. Nobody misses doing it by hand.", number: "02" },
+  "foster-ferret": { summary: "A life-management system for foster youth.", headline: "Support that shows up for foster youth.", number: "03" },
+  "seed-funds": { summary: "Funds for foster youth, spent with trusted vendors.", headline: "Funds that become real things.", number: "04" },
+  "hrm-platform": { summary: "People operations in one place, inspired by BambooHR.", headline: "HR without the spreadsheet archaeology.", number: "05" },
+  "hijaz-world": { summary: "A connected learning experience, built to grow.", headline: "A world of learning. One platform.", number: "06" },
+  "nhs-dashboard": { summary: "Making complex clinical data clear and actionable.", headline: "Clarity for the people who care.", number: "07" },
 };

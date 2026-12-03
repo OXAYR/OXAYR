@@ -1,55 +1,125 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { PROJECTS } from "@/content/projects";
 import { PROJECT_PRESENTATION } from "@/content/project-presentation";
-import { ProjectPreview } from "@/components/project-preview";
-import { DepthSurface } from "@/components/depth-surface";
+import { Kinetic } from "@/components/kinetic";
+import { ProjectVisual } from "@/components/project-visual";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
-const lead = PROJECTS.find((project) => project.slug === "nhs-dashboard")!;
-const featured = ["hijaz-world", "car-rental"];
+const GAP = 1200; // px of depth between posters; must match translateZ step in globals.css
+const ordered = [...PROJECTS].sort((a, b) => PROJECT_PRESENTATION[a.slug].number.localeCompare(PROJECT_PRESENTATION[b.slug].number));
+
+/** Depth state of a poster given the camera depth z. Exported for the self-check below. */
+export function posterState(z: number, i: number) {
+  const rel = z - i * GAP; // > 0: the camera has flown past it
+  const opacity = Math.max(0, Math.min(1, 1 - rel / 280, 3 + rel / GAP));
+  return { opacity, state: rel > 200 ? "passed" : rel < -GAP / 2 ? "ahead" : "current" };
+}
+if (process.env.NODE_ENV !== "production") {
+  console.assert(posterState(0, 0).state === "current" && posterState(0, 1).state === "ahead" && posterState(GAP, 0).state === "passed", "posterState");
+}
 
 export function Projects() {
+  const track = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el || reduced) return;
+    const depth = el.querySelector<HTMLElement>(".sw-depth")!;
+    const hud = el.querySelector<HTMLElement>(".sw-hud")!;
+    const count = el.querySelector<HTMLElement>(".sw-hud-count")!;
+    const posters = Array.from(el.querySelectorAll<HTMLElement>(".sw-poster"));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = el.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -rect.top / (rect.height - window.innerHeight)));
+      // Dwell: the camera eases to a stop on each poster (zero speed at every frame), then flies to the next.
+      const f = p * (posters.length - 1), k = Math.min(Math.floor(f), posters.length - 2), u = f - k;
+      const z = (k + u - Math.sin(2 * Math.PI * u) / (2 * Math.PI)) * GAP;
+      depth.style.setProperty("--z", z.toFixed(1));
+      hud.style.setProperty("--p", p.toFixed(3));
+      count.textContent = `${String(Math.round(p * (posters.length - 1)) + 1).padStart(2, "0")} / ${String(posters.length).padStart(2, "0")}`;
+      posters.forEach((poster, i) => {
+        const { opacity, state } = posterState(z, i);
+        poster.style.setProperty("--o", opacity.toFixed(3));
+        poster.dataset.state = state;
+      });
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    // Keyboard users: focusing a poster flies the camera to it.
+    const focus = (event: FocusEvent) => {
+      const i = posters.findIndex((poster) => poster.contains(event.target as Node));
+      if (i < 0) return;
+      const rect = el.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + rect.top + (i / (posters.length - 1)) * (rect.height - window.innerHeight), behavior: "smooth" });
+    };
+    // A soft light follows the cursor across the card surface and its border.
+    const light = (event: PointerEvent) => {
+      const card = (event.target as Element).closest<HTMLElement>(".sw-poster > a");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - r.left}px`);
+      card.style.setProperty("--my", `${event.clientY - r.top}px`);
+    };
+    update();
+    el.addEventListener("pointermove", light);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    el.addEventListener("focusin", focus);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      el.removeEventListener("focusin", focus);
+      el.removeEventListener("pointermove", light);
+      cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
+
   return (
-    <section id="work" className="section-space shell" aria-labelledby="work-heading">
-      <div className="section-topline"><span className="eyebrow"><span className="orange-dot" /> 01 / SELECTED WORK</span><span className="eyebrow">A FEW THINGS I’VE HELPED BRING TO LIFE</span></div>
-      <div className="section-heading" data-reveal><h2 id="work-heading">Good work.<br /><span className="serif-word">Real purpose.</span></h2><p>A closer look at the problems, decisions,<br />and details behind the finished interface.</p></div>
-      <article className="featured-work" data-reveal>
-        <Link href={`/projects/${lead.slug}`} className="featured-work-link" aria-label={`View ${lead.title} case study`}>
-          <div className="featured-work-story">
-            <span className="eyebrow">01 / FEATURED CASE STUDY</span>
-            <div><span className="featured-industry">{lead.category} · {lead.year}</span><h3>Clarity for <br />the people <br /><span className="serif-word">who care.</span></h3><p>Making complex clinical data easier to navigate, understand, and act on.</p></div>
-            <div><span className="featured-project-name">{lead.title}</span><div className="project-tags">{lead.techStack.slice(0, 3).map((tech) => <span key={tech}>{tech}</span>)}</div></div>
-            <span className="featured-case-link">Inside the project <ArrowRight size={18} /></span>
-          </div>
-          <DepthSurface className="featured-work-art"><ProjectPreview slug={lead.slug} /></DepthSurface>
-        </Link>
-      </article>
-      <div className="project-grid selected-pair">
-        {featured.map((slug) => {
-          const project = PROJECTS.find((item) => item.slug === slug)!;
-          return (
-            <article className="project-card" key={slug} data-reveal>
-              <Link href={`/projects/${slug}`} className="project-link" aria-label={`View ${project.title} case study`}>
-                <DepthSurface><ProjectPreview slug={slug} /></DepthSurface>
-                <div className="project-info">
-                  <div><span className="eyebrow">{project.category} <span className="inline-dot">/</span> {project.year}</span><h3>{project.title}<ArrowUpRight size={24} /></h3><p>{PROJECT_PRESENTATION[slug].summary}</p></div>
-                  <div className="project-tags">{project.techStack.slice(0, 3).map((tech) => <span key={tech}>{tech}</span>)}</div>
-                </div>
-              </Link>
-            </article>
-          );
-        })}
+    <section id="work" className="sw-work" aria-labelledby="work-heading">
+      <div className="sw-work-intro">
+        <div className="sw-head">
+          <Kinetic id="work-heading" text={"Selected\nwork."} />
+          <p>Real products with real users and real deadlines: AI that audits bills, an assistant that builds event sites, tools for foster youth. Scroll, and the camera flies through each one.</p>
+        </div>
       </div>
-      <div className="project-archive" data-reveal>
-        <div className="archive-intro"><span className="eyebrow">MORE TO EXPLORE</span><p>Different problems.<br />The same curiosity.</p></div>
-        <div className="archive-list">
-          {PROJECTS.filter((project) => !featured.includes(project.slug) && project.slug !== lead.slug).map((project) => (
-            <Link href={`/projects/${project.slug}`} key={project.slug}>
-              <span className="archive-number eyebrow">{PROJECT_PRESENTATION[project.slug].number}</span>
-              <span className="archive-title">{project.title}<small>{PROJECT_PRESENTATION[project.slug].summary}</small></span>
-              <span className="archive-category eyebrow">{project.category}</span><ArrowUpRight size={21} />
-            </Link>
-          ))}
+      <div ref={track} className="sw-track" style={{ "--n": ordered.length } as CSSProperties}>
+        <div className="sw-stage-3d">
+          <ol className="sw-depth">
+            {ordered.map((project, i) => {
+              const presentation = PROJECT_PRESENTATION[project.slug];
+              return (
+                <li key={project.slug} className="sw-poster" style={{ "--i": i } as CSSProperties}>
+                  <Link href={`/projects/${project.slug}`} aria-label={`${project.title} case study`}>
+                    <div className="sw-poster-info">
+                      <div className="sw-poster-top">
+                        <span className="sw-poster-no" aria-hidden="true">{presentation.number}</span>
+                        <span className="sw-label">{project.category}<br />{project.role}</span>
+                      </div>
+                      <h3>{project.title}</h3>
+                      <p className="sw-poster-headline">{presentation.headline}</p>
+                      <dl className="sw-poster-foot">
+                        <div><dt className="sw-label">Built with</dt><dd>{project.techStack.slice(0, 4).join(" · ")}</dd></div>
+                        <div><dt className="sw-label">My part</dt><dd>{project.highlights[0]}</dd></div>
+                      </dl>
+                      <span className="sw-poster-cta">Read the case study <ArrowUpRight size={16} /></span>
+                    </div>
+                    <ProjectVisual slug={project.slug} />
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="sw-hud sw-label" aria-hidden="true">
+            <span className="sw-hud-count">01 / {String(ordered.length).padStart(2, "0")}</span>
+            <span className="sw-hud-bar"><span /></span>
+            <span>Scroll to fly</span>
+          </div>
         </div>
       </div>
     </section>
