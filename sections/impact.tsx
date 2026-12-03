@@ -32,7 +32,7 @@ export function Impact() {
 
   return (
     <section className="sw-sheet sw-sheet--red sw-impact sw-enter" aria-labelledby="impact-heading">
-      <h2 id="impact-heading" className="sw-label" style={{ marginBottom: 24 }}>Measured at Folium AI</h2>
+      <h2 id="impact-heading" className="sw-label" style={{ marginBottom: 24 }}>Numbers, not adjectives · Folium AI</h2>
       <dl ref={list}>
         {PROFILE.highlights.map((item) => (
           <div className="sw-impact-row" key={item.label}>

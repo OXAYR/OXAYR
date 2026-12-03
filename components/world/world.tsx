@@ -72,16 +72,16 @@ export function World() {
 
       <div className={`w-loader ${ready ? "is-done" : ""}`} aria-hidden="true">
         <span className="w-loader-num">{ready ? 100 : Math.round(progress)}</span>
-        <span className="w-loader-label">Building the room in code</span>
+        <span className="w-loader-label">Compiling a room. Literally.</span>
       </div>
 
       <div className="w-intro" hidden={station !== "overview"}>
         <p className="w-kicker"><span className="w-dot" /> Open to remote roles · Lahore, UTC+5</p>
-        <h1>Hi, I’m Uzair.<br /><span>I build interfaces</span><br /><span>like this room.</span></h1>
-        <p className="w-lede">{PROFILE.positioning} Everything you see here is modeled in code with React Three Fiber. Click anything in the room, or drag to look around.</p>
+        <h1>Hi, I’m Uzair,<br /><span>a full-stack engineer.</span><br /><span>Yes, I built this room.</span></h1>
+        <p className="w-lede">I build products end to end: Next.js and Vue on the front, Django, Rails and Node behind them, and AI features with LangChain. Every object here is code, not a 3D download. Click anything, drag to look around. Nothing breaks. Probably.</p>
         <div className="w-actions">
           <button className="w-btn" onClick={() => go("work")}>See my work <ArrowUpRight size={18} /></button>
-          <a className="w-btn w-btn--ghost" href={PROFILE.resume} download>Résumé PDF</a>
+          <a className="w-btn w-btn--ghost" href={PROFILE.resume} download>Download résumé</a>
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export function World() {
       {station !== "overview" && station !== "work" && <Panel station={station} onClose={() => go("overview")} go={go} />}
       {station === "work" && (
         <div className="w-work-hint">
-          <span>This is a live page on the 3D monitor. Click a project.</span>
+          <span>A real web page, on a 3D monitor, in a web page. Click a project.</span>
           <button className="w-icon" onClick={() => go("overview")} aria-label="Back to the room"><X size={18} /></button>
         </div>
       )}
@@ -143,26 +143,26 @@ function Panel({ station, onClose, go }: { station: Station; onClose: () => void
       </div>
       {station === "about" && (
         <>
-          <h2>An engineer’s mind. A maker’s instinct.</h2>
-          <p>I’m a full-stack developer with almost four years of experience, grounded in frontend engineering: React, Next.js, Vue, and React Native.</p>
-          <p>At Folium AI I work on frontend architecture, shared component libraries and authentication, and contribute to Django REST APIs.</p>
+          <h2>That’s me on the wall. Better lighting than real life.</h2>
+          <p>Full-stack engineer in Lahore with almost four years of production experience: Next.js, Vue and React Native on the front, Django, Ruby on Rails and Node.js on the back, LangChain for AI.</p>
+          <p>Software Engineer at Folium AI. I’ve led the frontend on BillWell, an AI billing platform, and led the build of an HRM platform end to end.</p>
           <a className="w-link" href="#about">Read more <ArrowDown size={15} /></a>
         </>
       )}
       {station === "skills" && (
         <>
-          <h2>Every book on the shelf is a tool I use.</h2>
+          <h2>Every book on this shelf is a tool I actually use. No decorative spines.</h2>
           <dl className="w-skills">
             <div><dt>Interfaces</dt><dd>React · Next.js · Vue 3 · TypeScript · React Native</dd></div>
-            <div><dt>Systems</dt><dd>Django · Node.js · REST · PostgreSQL · GraphQL</dd></div>
+            <div><dt>Backend</dt><dd>Django · Ruby on Rails · Node.js · PostgreSQL · GraphQL</dd></div>
             <div><dt>Delivery</dt><dd>Tailwind · shadcn/ui · Turborepo · Docker · CI/CD</dd></div>
-            <div><dt>Workflow</dt><dd>Copilot · Claude · ChatGPT</dd></div>
+            <div><dt>AI</dt><dd>LangChain · Claude · Copilot · ChatGPT</dd></div>
           </dl>
         </>
       )}
       {station === "experience" && (
         <>
-          <h2>Three teams. Building since {PROFILE.started}.</h2>
+          <h2>Three teams since {PROFILE.started}. Every one still answers my messages.</h2>
           <ol className="w-jobs">
             {EXPERIENCE.map((job) => (
               <li key={job.id}><strong>{job.company.replace(", Lahore", "")}</strong><span>{job.role} · {job.period}</span><em>{job.impact[0].metric}: {job.impact[0].description}</em></li>
@@ -185,8 +185,8 @@ function ContactPanel() {
   };
   return (
     <>
-      <h2>Let’s build something great.</h2>
-      <p>A product worth building, a team worth joining. I’d love to hear what you’re working on.</p>
+      <h2>The moon’s nice. Your product could be nicer.</h2>
+      <p>Hiring a full-stack engineer, or building something with Next.js, Django, Rails or AI? Tell me about it. I reply faster than most CI pipelines finish.</p>
       <div className="w-email">
         <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
         <button className="w-icon" onClick={copy} aria-label={copied === "ok" ? "Email copied" : "Copy email address"}>{copied === "ok" ? <Check size={18} /> : <Copy size={18} />}</button>
@@ -203,8 +203,8 @@ function ContactPanel() {
 function StaticHero() {
   return (
     <div className="w-intro w-intro--static">
-      <h1>Hi, I’m Uzair.<br /><span>{PROFILE.positioning}</span></h1>
-      <p className="w-lede">I turn complex ideas into considered web and mobile experiences with React, Next.js, Vue and Django.</p>
+      <h1>Hi, I’m Uzair,<br /><span>a full-stack engineer.</span></h1>
+      <p className="w-lede">I build products end to end: Next.js and Vue frontends, Django and Rails backends, and AI features with LangChain. Based in Lahore, open to remote roles.</p>
       <div className="w-actions"><a className="w-btn" href="#work">See my work <ArrowDown size={18} /></a><a className="w-btn w-btn--ghost" href={PROFILE.resume} download>Résumé PDF</a></div>
     </div>
   );

@@ -85,7 +85,7 @@ export function Projects() {
       <div className="sw-work-intro">
         <div className="sw-head">
           <Kinetic id="work-heading" text={"Selected\nwork."} />
-          <p>Real products I’ve built and led. Keep scrolling: the camera flies through each one. Open any card for the full case study.</p>
+          <p>Real products with real users and real deadlines: AI that audits bills, an assistant that builds event sites, tools for foster youth. Scroll, and the camera flies through each one.</p>
         </div>
       </div>
       <div ref={track} className="sw-track" style={{ "--n": ordered.length } as CSSProperties}>

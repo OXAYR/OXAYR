@@ -5,9 +5,9 @@ import { Kinetic } from "@/components/kinetic";
 
 const toolkit = [
   { title: "Interfaces & interaction", description: "The part people see, touch and remember.", skills: ["React", "Next.js", "Vue 3", "TypeScript", "React Native"] },
-  { title: "Systems & structure", description: "A reliable foundation behind every screen.", skills: ["Django", "Node.js", "REST APIs", "PostgreSQL", "GraphQL"] },
+  { title: "Systems & structure", description: "A reliable foundation behind every screen.", skills: ["Django", "Ruby on Rails", "Node.js", "PostgreSQL", "GraphQL"] },
   { title: "Craft & delivery", description: "From the first component to the final deploy.", skills: ["Tailwind CSS", "shadcn/ui", "Turborepo", "Docker", "CI/CD"] },
-  { title: "A smarter workflow", description: "AI for exploration. Engineering judgment throughout.", skills: ["GitHub Copilot", "Claude", "ChatGPT", "AI workflows"] },
+  { title: "AI, in product and process", description: "LangChain features for users. AI tools for speed. Judgment throughout.", skills: ["LangChain", "Claude", "GitHub Copilot", "ChatGPT"] },
 ];
 
 export function Skills() {
@@ -15,7 +15,7 @@ export function Skills() {
     <section id="skills" className="sw-sheet sw-sheet--paper sw-enter" aria-labelledby="skills-heading">
       <div className="sw-head">
         <Kinetic id="skills-heading" text={"The right\ntools."} />
-        <p>Each line on the globe joins one family of tools. Frontend, my home ground, glows warmest. <a className="sw-link" href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a></p>
+        <p>Each line on the globe joins one family of tools. Front to back, plus the AI bits. <a className="sw-link" href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a></p>
       </div>
       <div className="sw-skills-grid">
         <SkillGlobe groups={toolkit.map(({ title, skills }) => ({ title, skills }))} />

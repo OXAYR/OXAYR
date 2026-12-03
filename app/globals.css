@@ -250,6 +250,17 @@ html.sw-js [data-kinetic].is-in .w > span { transform: none; }
 .sw-full summary { cursor: pointer; font-weight: 700; width: fit-content; }
 .sw-full blockquote { margin-top: 14px; max-width: 70ch; }
 
+/* ── Recruiter FAQ ── */
+.sw-faq { border-top: 1px solid var(--rule); }
+.sw-faq details { border-bottom: 1px solid var(--rule); }
+.sw-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; cursor: pointer; list-style: none; }
+.sw-faq summary::-webkit-details-marker { display: none; }
+.sw-faq h3 { font-size: clamp(20px, 2.2vw, 30px); font-weight: 600; letter-spacing: -.02em; transition: color .25s, transform .5s var(--ease-out); }
+.sw-faq summary:hover h3 { color: var(--red); transform: translateX(8px); }
+.sw-faq details[open] .sw-job-sign::after { transform: rotate(0); }
+.sw-faq p { max-width: 70ch; padding: 0 0 26px; font-size: 17px; line-height: 1.65; color: #b9b4aa; }
+.sw-faq details[open] p { animation: sw-open .7s var(--ease-out); transform-origin: 50% 0; }
+
 /* ── Contact finale ── */
 .sw-contact { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: 40px; overflow: clip; isolation: isolate; }
 .sw-contact > * { position: relative; z-index: 1; }
@@ -372,6 +383,7 @@ html.sw-js [data-kinetic].is-in .w > span { transform: none; }
 .w-loader-label { font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 
 .w-intro { position: absolute; z-index: 5; left: var(--gutter); bottom: 112px; max-width: 600px; pointer-events: none; }
+@media (min-width: 901px) { .w-intro h1 span { white-space: nowrap; } }
 .w-intro > * { pointer-events: auto; }
 .w-intro h1 { font-size: clamp(40px, 5.2vw, 84px); font-weight: 700; line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
 .w-intro h1 span { color: #8e94a6; font-weight: 300; }

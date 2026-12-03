@@ -4,7 +4,7 @@ import { SITE_CONFIG } from "@/lib/constants";
 export function Footer() {
   return (
     <footer className="sw-footer">
-      <span>© {new Date().getFullYear()} Muhammad Uzair Maqsood · Made in Lahore</span>
+      <span>© {new Date().getFullYear()} Muhammad Uzair Maqsood · Full-stack engineer in Lahore · No templates were harmed</span>
       <nav aria-label="Elsewhere">
         <a href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href={SITE_CONFIG.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>

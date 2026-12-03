@@ -19,12 +19,12 @@ export function Contact() {
   return (
     <section id="contact" className="sw-sheet sw-sheet--ink sw-contact" aria-labelledby="contact-heading">
       <div className="sw-moon" aria-hidden="true" />
-      <div className="sw-contact-top sw-label"><span>Have something good in mind?</span><span>Open to remote roles</span></div>
+      <div className="sw-contact-top sw-label"><span>Hiring? Building? Both?</span><span>Open to remote roles</span></div>
       <a href={`mailto:${SITE_CONFIG.email}`} className="sw-contact-head">
         <Kinetic id="contact-heading" className="" text={"Let’s build\nsomething great."} />
       </a>
       <div className="sw-contact-row">
-        <p>A product worth building. A team worth joining. I’d love to hear what you’re working on.</p>
+        <p>A full-stack role, a product that needs shipping end to end, or an AI idea that needs building. Email me; I reply faster than most CI pipelines finish.</p>
         <div className="sw-email">
           <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email} <ArrowUpRight size={22} style={{ display: "inline", verticalAlign: "-2px" }} /></a>
           <button onClick={copyEmail} aria-label={copyState === "copied" ? "Email copied" : "Copy email address"}>{copyState === "copied" ? <Check size={18} /> : <Copy size={18} />}</button>

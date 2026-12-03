@@ -8,7 +8,7 @@ export function Experience() {
     <section id="experience" className="sw-sheet sw-sheet--ink sw-enter" aria-labelledby="experience-heading">
       <div className="sw-head">
         <Kinetic id="experience-heading" text={"Learning.\nBuilding."} />
-        <p>Building production software since {PROFILE.started}. Three teams, a steadily growing perspective.</p>
+        <p>Building production software since {PROFILE.started} across three teams. Each one made me sharper, and my commit messages better.</p>
       </div>
       <div className="sw-jobs">
         {EXPERIENCE.map((entry, index) => (

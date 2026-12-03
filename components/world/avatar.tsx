@@ -18,7 +18,9 @@ const pose = (p: Partial<Pose>): Pose => ({ ...STAND, ...p });
 // What he does at each spot: where to stand, which way to face, and the poses to cycle through.
 const HUB: Vec2 = [0, -0.9];
 const ACTIVITIES: { name: string; approach: Vec2; at: Vec2; yaw: number; steps: { pose: Pose; secs: number; typing?: boolean }[] }[] = [
-  { name: "desk", approach: [0.7, -1.25], at: [0.7, -2.0], yaw: Math.PI, steps: [{ pose: pose({ hipY: 0.8, lean: 0.14, headX: 0.12, lTh: -1.25, rTh: -1.25, lKn: 1.25, rKn: 1.25, lSh: -1.05, rSh: -1.05, lEl: -0.75, rEl: -0.75 }), secs: 11, typing: true }] },
+  // Seated at the chair (z -2.25), torso leaning 0.3 rad: two-link IK puts the hands on the keys at z -2.95, y 1.27
+  // (shoulder -1.01, elbow -1.43). Approach from the side so he doesn't walk through the chair.
+  { name: "desk", approach: [1.3, -2.25], at: [0.7, -2.25], yaw: Math.PI, steps: [{ pose: pose({ hipY: 0.8, lean: 0.3, headX: -0.2, lTh: -1.25, rTh: -1.25, lKn: 1.25, rKn: 1.25, lSh: -1.01, rSh: -1.01, lEl: -1.43, rEl: -1.43 }), secs: 11, typing: true }] },
   { name: "shelf", approach: [-2.85, -0.4], at: [-2.85, -0.4], yaw: -Math.PI / 2, steps: [
     { pose: pose({ rSh: -2.75, rEl: -0.25, headX: -0.32 }), secs: 1.8 },
     { pose: pose({ lSh: -0.85, rSh: -0.85, lEl: -1.25, rEl: -1.25, headX: 0.38 }), secs: 4 },
@@ -43,7 +45,7 @@ export function Avatar({ motion, visible, onMeet }: { motion: boolean; visible: 
   useCursor(hover && visible);
 
   // Walk/act state machine, kept in a ref so it never re-renders React.
-  const s = useRef({ act: 0, step: 0, timer: 0, path: [] as Vec2[], walking: false, x: 0.7, z: -2.0, yaw: Math.PI, phase: 0, current: { ...ACTIVITIES[0].steps[0].pose } as Pose });
+  const s = useRef({ act: 0, step: 0, timer: 0, path: [] as Vec2[], walking: false, x: 0.7, z: -2.25, yaw: Math.PI, phase: 0, current: { ...ACTIVITIES[0].steps[0].pose } as Pose });
 
   useFrame(({ clock }, rawDt) => {
     const g = root.current;
@@ -77,7 +79,9 @@ export function Avatar({ motion, visible, onMeet }: { motion: boolean; visible: 
       st.yaw = dampAngle(st.yaw, activity.yaw, 6, dt);
       if (step.typing && motion) {
         const t = clock.elapsedTime * 14;
-        target.lEl += Math.sin(t) * 0.06; target.rEl += Math.sin(t + 2) * 0.06;
+        // Small finger-level motion only, so the hands stay on the keyboard.
+        target.lEl += Math.sin(t) * 0.04; target.rEl += Math.sin(t + 2) * 0.04;
+        target.lSh += Math.sin(t * 0.7 + 1) * 0.02; target.rSh += Math.sin(t * 0.7) * 0.02;
       }
       if (motion) {
         st.timer += dt;

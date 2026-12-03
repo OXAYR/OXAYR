@@ -15,7 +15,7 @@ export function Testimonials() {
     <section className="sw-sheet sw-sheet--red sw-enter" aria-labelledby="testimonial-heading">
       <div className="sw-head">
         <Kinetic id="testimonial-heading" text={"Said by\nteammates."} />
-        <p><a className="sw-link" href={`${SITE_CONFIG.linkedin}details/recommendations/`} target="_blank" rel="noopener noreferrer">All on LinkedIn <ArrowUpRight size={15} /></a></p>
+        <p>Unedited, unpaid, and slightly embarrassing to read. <a className="sw-link" href={`${SITE_CONFIG.linkedin}details/recommendations/`} target="_blank" rel="noopener noreferrer">All on LinkedIn <ArrowUpRight size={15} /></a></p>
       </div>
       <div className="sw-quote">
         <div aria-live="polite" aria-atomic="true" style={{ display: "contents" }}>

@@ -1,6 +1,6 @@
 // Professional facts transcribed from the supplied full-stack résumé.
 export const PROFILE = {
-  positioning: "Full-stack developer. Frontend specialist.",
+  positioning: "Full-stack engineer. Frontend, backend and AI.",
   started: "2023",
   education: {
     degree: "BSc Computer Science",

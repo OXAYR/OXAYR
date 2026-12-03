@@ -14,7 +14,7 @@ import { PROFILE } from "@/content/profile";
 
 const C = { wallBack: "#222a3d", wallLeft: "#283047", wood: "#6b4631", woodDark: "#3d2a1f", ink: "#16191f", cream: "#e9e1d2", orange: "#e07a4f", brass: "#b8925a", night: "#07090f" };
 const FOV = 26;
-const SKILLS = ["React", "Next.js", "Vue 3", "TypeScript", "React Native", "Django", "Node.js", "REST APIs", "PostgreSQL", "GraphQL", "Tailwind", "shadcn/ui", "Turborepo", "Docker", "CI/CD", "Copilot", "Claude", "Redux", "Pinia"];
+const SKILLS = ["React", "Next.js", "Vue 3", "TypeScript", "React Native", "Django", "Node.js", "REST APIs", "PostgreSQL", "GraphQL", "Tailwind", "shadcn/ui", "Turborepo", "Docker", "CI/CD", "Copilot", "Claude", "Rails", "LangChain"];
 const SPINES = [["#2e3a55", "#d8c49a"], ["#5c2b28", "#d8c49a"], ["#3b4a36", "#d8c49a"], ["#cbb995", "#2a2420"], ["#23262d", "#c9a66b"], ["#6b5a45", "#efe6d3"], ["#7a3f2c", "#efe6d3"]];
 
 // Shared pointer-drag state: a drag must not count as a click on an object.
@@ -221,10 +221,13 @@ function Desk() {
 function Monitor({ motion, showSite, screen }: { motion: boolean; showSite: boolean; screen: ReactNode }) {
   const tex = useMemo(() => canvasTexture(1024, 590, () => {}), []);
   const last = useRef(-1);
-  useFrame(({ clock }) => {
-    const t = motion ? clock.elapsedTime : 999;
+  const typingTime = useRef(0);
+  useFrame(({ clock }, dt) => {
+    // The code only advances while someone is seated and typing.
+    if (avatarState.sitting) typingTime.current += dt;
+    const t = motion ? typingTime.current : 999;
     const typed = Math.min(CODE_LENGTH, Math.floor((t * 16) % (CODE_LENGTH + 90)));
-    const caret = Math.floor(t * 2.2) % 2 === 0;
+    const caret = Math.floor(clock.elapsedTime * 2.2) % 2 === 0;
     const key = typed * 2 + (caret ? 1 : 0);
     if (key === last.current) return;
     last.current = key;
@@ -262,7 +265,7 @@ function Keyboard({ motion }: { motion: boolean }) {
   useFrame((_, dt) => {
     const mesh = keys.current;
     if (!mesh) return;
-    if (motion && keyboardPulse.typed !== lastTyped.current) {
+    if (motion && avatarState.sitting && keyboardPulse.typed !== lastTyped.current) {
       lastTyped.current = keyboardPulse.typed;
       press[Math.floor(Math.random() * 56)] = 1;
     }
@@ -334,7 +337,7 @@ function Chair({ motion }: { motion: boolean }) {
   const chair = useRef<Group>(null);
   useFrame(({ clock }, dt) => { if (chair.current && motion) chair.current.rotation.y = MathUtils.damp(chair.current.rotation.y, avatarState.sitting ? 0 : Math.sin(clock.elapsedTime * 0.4) * 0.25, 3, dt); });
   return (
-    <group ref={chair} position={[0.7, 0, -2.05]}>
+    <group ref={chair} position={[0.7, 0, -2.25]}>
       <RoundedBox args={[0.72, 0.12, 0.66]} radius={0.05} position={[0, 0.66, 0]} castShadow receiveShadow><meshStandardMaterial color="#2c313d" roughness={0.9} /></RoundedBox>
       <RoundedBox args={[0.72, 0.82, 0.1]} radius={0.05} position={[0, 1.12, 0.33]} rotation={[-0.12, 0, 0]} castShadow><meshStandardMaterial color="#2c313d" roughness={0.9} /></RoundedBox>
       <mesh position={[0, 0.34, 0]} castShadow><cylinderGeometry args={[0.04, 0.04, 0.6, 12]} /><meshStandardMaterial color={C.ink} metalness={0.6} roughness={0.3} /></mesh>
