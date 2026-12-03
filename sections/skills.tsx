@@ -15,16 +15,9 @@ export function Skills() {
     <section id="skills" className="sw-sheet sw-sheet--paper sw-enter" aria-labelledby="skills-heading">
       <div className="sw-head">
         <Kinetic id="skills-heading" text={"The right\ntools."} />
-        <p>Each line on the globe joins one family of tools. Front to back, plus the AI bits. <a className="sw-link" href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a></p>
+        <p>Each constellation is one family of tools, front to back plus the AI bits. Hover or tap a family to fly the globe to it. <a className="sw-link" href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a></p>
       </div>
-      <div className="sw-skills-grid">
-        <SkillGlobe groups={toolkit.map(({ title, skills }) => ({ title, skills }))} />
-        <ul className="sw-toolkit">
-          {toolkit.map(({ title, description, skills }) => (
-            <li key={title}><h3>{title}</h3><p>{description}</p><p className="tags">{skills.join(" · ")}</p></li>
-          ))}
-        </ul>
-      </div>
+      <SkillGlobe toolkit={toolkit} />
     </section>
   );
 }
