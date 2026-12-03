@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { PROJECTS } from "@/content/projects";
 import { PROJECT_PRESENTATION } from "@/content/project-presentation";
 import { Kinetic } from "@/components/kinetic";
+import { ProjectVisual } from "@/components/project-visual";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 const GAP = 1200; // px of depth between posters; must match translateZ step in globals.css
@@ -93,18 +94,22 @@ export function Projects() {
             {ordered.map((project, i) => {
               const presentation = PROJECT_PRESENTATION[project.slug];
               return (
-                <li key={project.slug} className="sw-poster" style={{ "--i": i, "--side": i % 2 ? 1 : -1 } as CSSProperties}>
+                <li key={project.slug} className="sw-poster" style={{ "--i": i } as CSSProperties}>
                   <Link href={`/projects/${project.slug}`} aria-label={`${project.title} case study`}>
-                    <div className="sw-poster-top">
-                      <span className="sw-poster-no" aria-hidden="true">{presentation.number}</span>
-                      <span className="sw-label">{project.category} · {project.role}<br /><span className="sw-poster-cta">Case study <ArrowUpRight size={16} /></span></span>
+                    <div className="sw-poster-info">
+                      <div className="sw-poster-top">
+                        <span className="sw-poster-no" aria-hidden="true">{presentation.number}</span>
+                        <span className="sw-label">{project.category}<br />{project.role}</span>
+                      </div>
+                      <h3>{project.title}</h3>
+                      <p className="sw-poster-headline">{presentation.headline}</p>
+                      <dl className="sw-poster-foot">
+                        <div><dt className="sw-label">Built with</dt><dd>{project.techStack.slice(0, 4).join(" · ")}</dd></div>
+                        <div><dt className="sw-label">My part</dt><dd>{project.highlights[0]}</dd></div>
+                      </dl>
+                      <span className="sw-poster-cta">Read the case study <ArrowUpRight size={16} /></span>
                     </div>
-                    <h3>{project.title}</h3>
-                    <dl className="sw-poster-foot">
-                      <div><dt className="sw-label">The idea</dt><dd>{presentation.summary}</dd></div>
-                      <div><dt className="sw-label">Built with</dt><dd>{project.techStack.slice(0, 3).join(" · ")}</dd></div>
-                      <div><dt className="sw-label">My part</dt><dd>{project.highlights[0]}</dd></div>
-                    </dl>
+                    <ProjectVisual slug={project.slug} />
                   </Link>
                 </li>
               );

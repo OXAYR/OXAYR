@@ -7,6 +7,7 @@ import { Environment, Html, Lightformer, RoundedBox, Sparkles, Stars, useCursor,
 import { Bloom, EffectComposer, Noise, SMAA, Vignette } from "@react-three/postprocessing";
 import { Color, Group, PerspectiveCamera, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, Object3D, RepeatWrapping, Vector3, type SpotLight, type DirectionalLight } from "three";
 import { STATIONS, type Station } from "./stations";
+import { Avatar, avatarState } from "./avatar";
 import { canvasTexture, cardTexture, CODE_LENGTH, drawScreen, floorTexture, neonTexture, spineTexture } from "./textures";
 import { EXPERIENCE } from "@/content/experience";
 import { PROFILE } from "@/content/profile";
@@ -22,6 +23,7 @@ const drag = { active: false, moved: 0, yaw: 0, x: 0 };
 type Props = { station: Station; go: (s: Station) => void; motion: boolean; active: boolean; onReady: () => void; screen: ReactNode };
 
 export default function Scene({ station, go, motion, active, onReady, screen }: Props) {
+  const [lampOn, setLampOn] = useState(true);
   return (
     <Canvas
       shadows="soft"
@@ -34,9 +36,9 @@ export default function Scene({ station, go, motion, active, onReady, screen }: 
     >
       <fog attach="fog" args={[C.night, 26, 52]} />
       <Rig station={station} motion={motion} />
-      <Lights />
+      <Lights lampOn={lampOn} />
       <Suspense fallback={null}>
-        <Room station={station} go={go} motion={motion} screen={screen} />
+        <Room station={station} go={go} motion={motion} screen={screen} lampOn={lampOn} toggleLamp={() => setLampOn((on) => !on)} />
         <Ready onReady={onReady} />
       </Suspense>
       <Stars radius={60} depth={30} count={2600} factor={3.2} saturation={0} fade speed={motion ? 0.5 : 0} />
@@ -117,9 +119,10 @@ function Rig({ station, motion }: { station: Station; motion: boolean }) {
   return null;
 }
 
-function Lights() {
+function Lights({ lampOn }: { lampOn: boolean }) {
   const moon = useRef<DirectionalLight>(null);
   const lamp = useRef<SpotLight>(null);
+  useFrame((_, dt) => { if (lamp.current) lamp.current.intensity = MathUtils.damp(lamp.current.intensity, lampOn ? 26 : 0, 6, dt); });
   useEffect(() => {
     if (lamp.current) { lamp.current.target.position.set(0.3, 1.2, -3.1); lamp.current.target.updateMatrixWorld(); }
     if (moon.current) { moon.current.target.position.set(-1.6, 0, -1.2); moon.current.target.updateMatrixWorld(); }
@@ -160,7 +163,7 @@ function Hotspot({ name, station, go, label, labelAt, position, children }: { na
   );
 }
 
-function Room({ station, go, motion, screen }: { station: Station; go: (s: Station) => void; motion: boolean; screen: ReactNode }) {
+function Room({ station, go, motion, screen, lampOn, toggleLamp }: { station: Station; go: (s: Station) => void; motion: boolean; screen: ReactNode; lampOn: boolean; toggleLamp: () => void }) {
   const h = { station, go };
   return (
     <group>
@@ -169,8 +172,9 @@ function Room({ station, go, motion, screen }: { station: Station; go: (s: Stati
       <Hotspot name="work" label="Projects" labelAt={[0, 1.55, 0.2]} position={[0.7, 1.2, -3.55]} {...h}><Monitor motion={motion} showSite={station === "work"} screen={screen} /></Hotspot>
       <Keyboard motion={motion} />
       <Mug motion={motion} />
-      <Lamp />
+      <Lamp on={lampOn} toggle={toggleLamp} live={station === "overview"} />
       <Chair motion={motion} />
+      <Avatar motion={motion} visible={station !== "work"} onMeet={() => go("about")} />
       <Rug />
       <Hotspot name="skills" label="Skills" labelAt={[0.4, 2.9, 0]} position={[-3.72, 0, -0.4]} {...h}><Bookshelf /></Hotspot>
       <Hotspot name="experience" label="Experience" labelAt={[0.3, 0.85, 0]} position={[-3.97, 2.2, -2.5]} {...h}><Corkboard /></Hotspot>
@@ -306,21 +310,29 @@ function Mug({ motion }: { motion: boolean }) {
   );
 }
 
-function Lamp() {
+function Lamp({ on, toggle, live }: { on: boolean; toggle: () => void; live: boolean }) {
+  const [hover, setHover] = useState(false);
+  useCursor(hover && live);
   return (
-    <group position={[-0.6, 1.2, -3.55]}>
+    <group
+      position={[-0.6, 1.2, -3.55]}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHover(true); }}
+      onPointerOut={() => setHover(false)}
+      onClick={(e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); if (live && drag.moved < 6) toggle(); }}
+    >
+      {hover && live && <Html position={[0.3, 1.25, 0.3]} center className="w-tag" zIndexRange={[20, 10]}>{on ? "Lights off" : "Lights on"}</Html>}
       <mesh position={[0, 0.03, 0]} castShadow><cylinderGeometry args={[0.16, 0.18, 0.06, 24]} /><meshStandardMaterial color={C.ink} metalness={0.5} roughness={0.35} /></mesh>
       <mesh position={[0.05, 0.42, 0.02]} rotation={[0, 0, -0.25]} castShadow><cylinderGeometry args={[0.014, 0.014, 0.8, 12]} /><meshStandardMaterial color={C.brass} metalness={1} roughness={0.3} /></mesh>
       <mesh position={[0.26, 0.86, 0.12]} rotation={[0.3, 0, 1.0]} castShadow><cylinderGeometry args={[0.014, 0.014, 0.5, 12]} /><meshStandardMaterial color={C.brass} metalness={1} roughness={0.3} /></mesh>
       <mesh position={[0.4, 0.86, 0.3]} rotation={[0.5, 0, -0.5]} castShadow><coneGeometry args={[0.17, 0.26, 32, 1, true]} /><meshStandardMaterial color={C.ink} roughness={0.5} side={2} /></mesh>
-      <mesh position={[0.37, 0.8, 0.33]}><sphereGeometry args={[0.06, 16, 16]} /><meshBasicMaterial color={[6, 4.6, 3.2]} toneMapped={false} /></mesh>
+      <mesh position={[0.37, 0.8, 0.33]}><sphereGeometry args={[0.06, 16, 16]} /><meshBasicMaterial color={on ? [6, 4.6, 3.2] : [0.25, 0.22, 0.2]} toneMapped={false} /></mesh>
     </group>
   );
 }
 
 function Chair({ motion }: { motion: boolean }) {
   const chair = useRef<Group>(null);
-  useFrame(({ clock }) => { if (chair.current && motion) chair.current.rotation.y = Math.sin(clock.elapsedTime * 0.4) * 0.25; });
+  useFrame(({ clock }, dt) => { if (chair.current && motion) chair.current.rotation.y = MathUtils.damp(chair.current.rotation.y, avatarState.sitting ? 0 : Math.sin(clock.elapsedTime * 0.4) * 0.25, 3, dt); });
   return (
     <group ref={chair} position={[0.7, 0, -2.05]}>
       <RoundedBox args={[0.72, 0.12, 0.66]} radius={0.05} position={[0, 0.66, 0]} castShadow receiveShadow><meshStandardMaterial color="#2c313d" roughness={0.9} /></RoundedBox>
